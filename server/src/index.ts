@@ -13,6 +13,7 @@ import {
   DEFAULT_SNAPSHOT_PATH,
   PlayerDataStore,
   resolveSnapshotPath,
+  resolveWritableDataPath,
 } from './dataStore';
 
 export {
@@ -22,6 +23,7 @@ export {
   createApp,
   resolveClientDistDir,
   resolveSnapshotPath,
+  resolveWritableDataPath,
   type CreateAppOptions,
 };
 
@@ -30,6 +32,7 @@ export interface StartServerOptions {
   host?: string;
   clientDistDir?: string;
   dataFilePath?: string;
+  writableDataPath?: string;
 }
 
 export interface StartedServer {
@@ -48,11 +51,15 @@ export async function startServer(
       : Number(process.env.PORT ?? 3001);
   const explicitHost = options.host ?? process.env.HOST;
 
-  const store = new PlayerDataStore(options.dataFilePath);
+  const store = new PlayerDataStore(
+    options.dataFilePath,
+    options.writableDataPath,
+  );
   const app = createApp({
     store,
     clientDistDir: options.clientDistDir,
     dataFilePath: options.dataFilePath,
+    writableDataPath: options.writableDataPath,
   });
 
   const server = http.createServer(app);
@@ -149,7 +156,7 @@ if (isDirectRun()) {
       const store = new PlayerDataStore();
       const ds = store.getDataSource();
       console.log(
-        `[HLTV Top 20 Server] Running at ${url} | Players loaded: ${ds.playerCount} (${ds.mode})`,
+        `[HLTV Top 20 Server v1.1.0] Running at ${url} | Players loaded: ${ds.playerCount} (${ds.mode})`,
       );
     })
     .catch((err) => {

@@ -4,6 +4,7 @@ import type {
   DataSourceStatus,
   ImportPlayersRequest,
   ImportPlayersResponse,
+  OpenSyncResponse,
   PlayerOverride,
   PlayerRecord,
   SyncHltvResponse,
@@ -13,6 +14,7 @@ import type {
 export interface PlayersApiResponse {
   players: PlayerRecord[];
   dataSource: DataSourceStatus;
+  message?: string;
 }
 
 async function handleJson<T>(res: Response): Promise<T> {
@@ -34,6 +36,14 @@ export async function fetchPlayers(): Promise<PlayersApiResponse> {
   return handleJson<PlayersApiResponse>(res);
 }
 
+export async function syncOpenData(): Promise<OpenSyncResponse> {
+  const res = await fetch('/api/sync/open', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+  });
+  return handleJson<OpenSyncResponse>(res);
+}
+
 export async function syncHltvData(): Promise<SyncHltvResponse> {
   const res = await fetch('/api/sync/hltv', {
     method: 'POST',
@@ -51,6 +61,14 @@ export async function importPlayersData(
     body: JSON.stringify(req),
   });
   return handleJson<ImportPlayersResponse>(res);
+}
+
+export async function resetPlayersSnapshot(): Promise<PlayersApiResponse> {
+  const res = await fetch('/api/players/reset', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+  });
+  return handleJson<PlayersApiResponse>(res);
 }
 
 export async function calculateOnServer(body: {

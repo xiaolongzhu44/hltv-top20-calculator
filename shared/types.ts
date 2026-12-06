@@ -231,11 +231,31 @@ export interface HeadToHeadComparison {
   summaryText: string;
 }
 
+export type ImportTargetSplit =
+  | 'overall'
+  | 'bigEvents'
+  | 'majors'
+  | 'arena'
+  | 'vsTop5'
+  | 'vsTop10'
+  | 'vsTop20';
+
+export interface HltvCapturedRow {
+  nickname: string;
+  team?: string;
+  mapsPlayed?: number;
+  kdDiff?: number;
+  kdRatio?: number;
+  rating?: number;
+  hltvProfileUrl?: string;
+}
+
 export type DataSourceMode =
+  | 'live_hltv'
+  | 'open_sync'
+  | 'hltv_capture'
   | 'snapshot'
-  | 'hltv_live'
-  | 'custom_import'
-  | 'merged';
+  | 'custom_import';
 
 export interface DataSourceStatus {
   mode: DataSourceMode;
@@ -243,9 +263,12 @@ export interface DataSourceStatus {
   lastUpdated: string;
   playerCount: number;
   hltvReachable: boolean | null;
-  lastSyncStatus?: 'idle' | 'synced' | 'cloudflare_protected' | 'error';
+  lastSyncStatus?: 'idle' | 'synced' | 'partial' | 'cloudflare_protected' | 'error';
   lastSyncMessage?: string;
   snapshotVersion?: string;
+  vrsStandingsFile?: string;
+  syncedRostersCount?: number;
+  capturedSplits?: ImportTargetSplit[];
 }
 
 export interface CalculationResponse {
@@ -271,18 +294,39 @@ export interface SyncHltvResponse {
   players: PlayerRecord[];
 }
 
+export interface OpenSyncChange {
+  nickname: string;
+  field: string;
+  from: string;
+  to: string;
+}
+
+export interface OpenSyncResponse {
+  ok: boolean;
+  status: 'synced' | 'partial' | 'error';
+  message: string;
+  vrsFile?: string;
+  rostersUpdated: number;
+  portraitsUpdated: number;
+  changes: OpenSyncChange[];
+  dataSource: DataSourceStatus;
+  players: PlayerRecord[];
+}
+
 export interface ImportPlayersRequest {
-  format?: 'auto' | 'json' | 'csv' | 'html';
+  format?: 'auto' | 'json' | 'csv' | 'html' | 'hltv-rows';
   mode?: 'merge' | 'replace';
-  payload: string | PlayerRecord[];
+  targetSplit?: ImportTargetSplit;
+  payload: string | PlayerRecord[] | HltvCapturedRow[];
 }
 
 export interface ImportPlayersResponse {
   ok: boolean;
   importedCount: number;
   totalPlayers: number;
-  formatDetected: 'json' | 'csv' | 'html';
+  formatDetected: 'json' | 'csv' | 'html' | 'hltv-rows';
   mode: 'merge' | 'replace';
+  targetSplit: ImportTargetSplit;
   message: string;
   dataSource: DataSourceStatus;
   players: PlayerRecord[];

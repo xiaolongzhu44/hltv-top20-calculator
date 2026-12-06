@@ -1,7 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { DataSourceMode, DataSourceStatus, PlayerRecord } from '../../shared/types';
+import type {
+  DataSourceMode,
+  DataSourceStatus,
+  ImportTargetSplit,
+  PlayerRecord,
+} from '../../shared/types';
 import { mergePlayers } from './hltvParser';
 
 function getCurrentDir(): string {
@@ -47,40 +52,145 @@ export function resolveSnapshotPath(dataFilePath?: string): string {
   return DEFAULT_SNAPSHOT_PATH;
 }
 
+export function resolveWritableDataPath(writableDataPath?: string): string | null {
+  if (writableDataPath && writableDataPath.trim().length > 0) {
+    return path.resolve(writableDataPath.trim());
+  }
+  if (
+    process.env.DATA_WRITABLE_PATH &&
+    process.env.DATA_WRITABLE_PATH.trim().length > 0
+  ) {
+    return path.resolve(process.env.DATA_WRITABLE_PATH.trim());
+  }
+  return null;
+}
+
+const MODE_LABELS: Record<DataSourceMode, string> = {
+  snapshot: '2026 官方基线快照',
+  open_sync: 'Valve VRS 实时阵容',
+  hltv_capture: 'HLTV 实时采集',
+  live_hltv: 'HLTV 实时同步',
+  custom_import: '自定义导入',
+};
+
+interface PersistedOverrideFile {
+  savedAt: string;
+  dataSource: Partial<DataSourceStatus>;
+  players: PlayerRecord[];
+}
+
 export class PlayerDataStore {
   private snapshotPath: string;
+  private writableDataPath: string | null;
   private snapshotPlayers: PlayerRecord[] = [];
   private currentPlayers: PlayerRecord[] = [];
   private dataSource: DataSourceStatus;
 
-  constructor(snapshotPath?: string) {
+  constructor(snapshotPath?: string, writableDataPath?: string) {
     this.snapshotPath = resolveSnapshotPath(snapshotPath);
+    this.writableDataPath = resolveWritableDataPath(writableDataPath);
     this.dataSource = {
       mode: 'snapshot',
-      label: '官方快照 (2025-2026)',
+      label: MODE_LABELS.snapshot,
       lastUpdated: new Date().toISOString(),
       playerCount: 0,
       hltvReachable: null,
       lastSyncStatus: 'idle',
-      snapshotVersion: '2025-2026-verified',
+      snapshotVersion: '2026-12-baseline',
     };
-    this.loadSnapshot();
+    this.loadSnapshot(true);
   }
 
   public getSnapshotPath(): string {
     return this.snapshotPath;
   }
 
-  public loadSnapshot(): PlayerRecord[] {
+  public getWritableDataPath(): string | null {
+    return this.writableDataPath;
+  }
+
+  private persistWritableData(): void {
+    if (!this.writableDataPath) return;
+    try {
+      const dir = path.dirname(this.writableDataPath);
+      fs.mkdirSync(dir, { recursive: true });
+      const payload: PersistedOverrideFile = {
+        savedAt: new Date().toISOString(),
+        dataSource: { ...this.dataSource, playerCount: this.currentPlayers.length },
+        players: this.currentPlayers,
+      };
+      const tmpPath = `${this.writableDataPath}.tmp`;
+      fs.writeFileSync(tmpPath, JSON.stringify(payload, null, 2), 'utf-8');
+      fs.renameSync(tmpPath, this.writableDataPath);
+    } catch {
+      // Do not crash requests if disk persistence fails
+    }
+  }
+
+  private clearWritableData(): void {
+    if (!this.writableDataPath) return;
+    try {
+      if (fs.existsSync(this.writableDataPath)) {
+        fs.unlinkSync(this.writableDataPath);
+      }
+    } catch {
+      // Ignore cleanup errors
+    }
+  }
+
+  private tryLoadWritableOverride(): boolean {
+    if (!this.writableDataPath || !fs.existsSync(this.writableDataPath)) {
+      return false;
+    }
+    try {
+      const raw = fs.readFileSync(this.writableDataPath, 'utf-8');
+      const parsed = JSON.parse(raw) as PersistedOverrideFile | PlayerRecord[];
+      const players = Array.isArray(parsed)
+        ? parsed
+        : Array.isArray(parsed?.players)
+          ? parsed.players
+          : [];
+      if (players.length === 0) return false;
+
+      this.currentPlayers = players.map((p) => ({ ...p }));
+      if (!Array.isArray(parsed) && parsed.dataSource) {
+        const mode = parsed.dataSource.mode ?? 'custom_import';
+        this.dataSource = {
+          ...this.dataSource,
+          ...parsed.dataSource,
+          mode,
+          label: parsed.dataSource.label ?? MODE_LABELS[mode] ?? MODE_LABELS.custom_import,
+          playerCount: this.currentPlayers.length,
+        };
+      } else {
+        this.dataSource = {
+          ...this.dataSource,
+          mode: 'custom_import',
+          label: MODE_LABELS.custom_import,
+          playerCount: this.currentPlayers.length,
+        };
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  public loadSnapshot(allowWritableOverride = false): PlayerRecord[] {
     if (!fs.existsSync(this.snapshotPath)) {
       this.snapshotPlayers = [];
       this.currentPlayers = [];
       this.dataSource = {
         ...this.dataSource,
+        mode: 'snapshot',
+        label: MODE_LABELS.snapshot,
         playerCount: 0,
         lastSyncMessage: `快照文件尚未就绪: ${this.snapshotPath}`,
       };
-      return [];
+      if (allowWritableOverride) {
+        this.tryLoadWritableOverride();
+      }
+      return this.currentPlayers;
     }
 
     const raw = fs.readFileSync(this.snapshotPath, 'utf-8');
@@ -97,7 +207,7 @@ export class PlayerDataStore {
     const version =
       !Array.isArray(parsed) && typeof parsed?.version === 'string'
         ? parsed.version
-        : '2025-2026-verified';
+        : '2026-12-baseline';
     const updatedAt =
       !Array.isArray(parsed) && typeof parsed?.updatedAt === 'string'
         ? parsed.updatedAt
@@ -110,21 +220,24 @@ export class PlayerDataStore {
     this.currentPlayers = this.snapshotPlayers.map((p) => ({ ...p }));
     this.dataSource = {
       mode: 'snapshot',
-      label: '官方快照 (2025-2026)',
+      label: MODE_LABELS.snapshot,
       lastUpdated: updatedAt,
       playerCount: this.currentPlayers.length,
       hltvReachable: this.dataSource.hltvReachable,
-      lastSyncStatus: this.dataSource.lastSyncStatus ?? 'idle',
-      lastSyncMessage: this.dataSource.lastSyncMessage,
+      lastSyncStatus: 'idle',
       snapshotVersion: version,
     };
+
+    if (allowWritableOverride) {
+      this.tryLoadWritableOverride();
+    }
 
     return this.currentPlayers;
   }
 
   public ensureLoaded(): PlayerRecord[] {
     if (this.currentPlayers.length === 0 && fs.existsSync(this.snapshotPath)) {
-      this.loadSnapshot();
+      this.loadSnapshot(true);
     }
     return this.currentPlayers;
   }
@@ -146,25 +259,58 @@ export class PlayerDataStore {
     this.currentPlayers = mergePlayers(this.currentPlayers, incoming, 'merge');
     this.dataSource = {
       ...this.dataSource,
-      mode: 'hltv_live',
-      label: 'HLTV 实时数据',
+      mode: 'live_hltv',
+      label: MODE_LABELS.live_hltv,
       lastUpdated: new Date().toISOString(),
       playerCount: this.currentPlayers.length,
       hltvReachable: true,
       lastSyncStatus: 'synced',
       lastSyncMessage: message,
     };
+    this.persistWritableData();
+  }
+
+  public applyOpenSync(
+    updatedPlayers: PlayerRecord[],
+    meta: {
+      status: 'synced' | 'partial';
+      vrsFile?: string;
+      rostersUpdated: number;
+      message: string;
+    },
+  ): PlayerRecord[] {
+    this.ensureLoaded();
+    this.currentPlayers = updatedPlayers.map((p) => ({ ...p }));
+    this.dataSource = {
+      ...this.dataSource,
+      mode:
+        this.dataSource.mode === 'hltv_capture'
+          ? 'hltv_capture'
+          : 'open_sync',
+      label:
+        this.dataSource.mode === 'hltv_capture'
+          ? MODE_LABELS.hltv_capture
+          : MODE_LABELS.open_sync,
+      lastUpdated: new Date().toISOString(),
+      playerCount: this.currentPlayers.length,
+      lastSyncStatus: meta.status,
+      lastSyncMessage: meta.message,
+      vrsStandingsFile: meta.vrsFile ?? this.dataSource.vrsStandingsFile,
+      syncedRostersCount: meta.rostersUpdated,
+    };
+    this.persistWritableData();
+    return this.currentPlayers;
   }
 
   public recordSyncStatus(
     status: 'cloudflare_protected' | 'error',
-    hltvReachable: boolean,
+    hltvReachable: boolean | null,
     message: string,
   ): void {
     this.ensureLoaded();
     this.dataSource = {
       ...this.dataSource,
-      hltvReachable,
+      hltvReachable: hltvReachable ?? this.dataSource.hltvReachable,
       lastSyncStatus: status,
       lastSyncMessage: message,
       playerCount: this.currentPlayers.length,
@@ -175,24 +321,43 @@ export class PlayerDataStore {
     incoming: PlayerRecord[],
     mode: 'merge' | 'replace',
     message: string,
+    meta?: {
+      formatDetected?: 'json' | 'csv' | 'html' | 'hltv-rows';
+      targetSplit?: ImportTargetSplit;
+    },
   ): PlayerRecord[] {
     this.ensureLoaded();
     this.currentPlayers = mergePlayers(this.currentPlayers, incoming, mode);
-    const nextMode: DataSourceMode =
-      mode === 'replace' ? 'custom_import' : 'merged';
+
+    const isHltvCapture = meta?.formatDetected === 'hltv-rows';
+    const nextMode: DataSourceMode = isHltvCapture
+      ? 'hltv_capture'
+      : 'custom_import';
+
+    const prevSplits = this.dataSource.capturedSplits ?? [];
+    const nextSplits =
+      meta?.targetSplit && (isHltvCapture || meta?.formatDetected === 'html')
+        ? Array.from(new Set([...prevSplits, meta.targetSplit]))
+        : prevSplits.length > 0
+          ? prevSplits
+          : undefined;
+
     this.dataSource = {
       ...this.dataSource,
       mode: nextMode,
-      label:
-        mode === 'replace' ? '自定义导入数据' : '官方快照 + 自定义导入',
+      label: MODE_LABELS[nextMode],
       lastUpdated: new Date().toISOString(),
       playerCount: this.currentPlayers.length,
+      lastSyncStatus: 'synced',
       lastSyncMessage: message,
+      capturedSplits: nextSplits,
     };
+    this.persistWritableData();
     return this.currentPlayers;
   }
 
   public resetToSnapshot(): PlayerRecord[] {
-    return this.loadSnapshot();
+    this.clearWritableData();
+    return this.loadSnapshot(false);
   }
 }

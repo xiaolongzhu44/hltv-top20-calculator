@@ -12,6 +12,8 @@ import { calculateTop20 } from '../../shared/scoring';
 import type {
   CalculationFilters,
   ImportPlayersRequest,
+  ImportPlayersResponse,
+  OpenSyncResponse,
   PlayerOverride,
   PlayerRecord,
   SyncHltvResponse,
@@ -20,10 +22,13 @@ import type {
 import { PlayerDataStore } from './dataStore';
 import {
   detectFormat,
+  normalizeTargetSplit,
   parseCsvPlayers,
+  parseHltvCapturedRows,
   parseHltvStatsHtml,
   parseJsonPlayers,
 } from './hltvParser';
+import { syncFromOpenSources } from './openSync';
 
 const ALLOWED_PHOTO_HOSTS = new Set([
   'img-cdn.hltv.org',
@@ -32,6 +37,16 @@ const ALLOWED_PHOTO_HOSTS = new Set([
 ]);
 
 const HLTV_STATS_URL = 'https://www.hltv.org/stats/players';
+
+const SPLIT_LABELS: Record<string, string> = {
+  overall: '总榜 Rating 2.1',
+  bigEvents: 'Big Events 大赛',
+  majors: 'Major 赛事',
+  arena: '淘汰赛/场馆',
+  vsTop5: '对阵 Top 5',
+  vsTop10: '对阵 Top 10',
+  vsTop20: '对阵 Top 20',
+};
 
 function getCurrentDir(): string {
   if (typeof __dirname === 'string' && __dirname.length > 0) {
@@ -56,6 +71,7 @@ export interface CreateAppOptions {
   store?: PlayerDataStore;
   clientDistDir?: string;
   dataFilePath?: string;
+  writableDataPath?: string;
 }
 
 export function resolveClientDistDir(clientDistDir?: string): string | null {
@@ -111,7 +127,8 @@ export function createApp(
     : (storeOrOptions ?? {});
 
   const store =
-    options.store ?? new PlayerDataStore(options.dataFilePath);
+    options.store ??
+    new PlayerDataStore(options.dataFilePath, options.writableDataPath);
   const resolvedClientDistDir = resolveClientDistDir(options.clientDistDir);
 
   const app = express();
@@ -130,6 +147,7 @@ export function createApp(
     res.json({
       ok: true,
       status: 'ok',
+      version: '1.1.0',
       timestamp: new Date().toISOString(),
       playerCount: players.length,
       clientDistServing: Boolean(resolvedClientDistDir),
@@ -149,7 +167,7 @@ export function createApp(
     const players = store.resetToSnapshot();
     res.json({
       ok: true,
-      message: `已重置为已验证的官方快照（共 ${players.length} 名选手）。`,
+      message: `已恢复为 2026 官方基线快照（共 ${players.length} 名选手）。`,
       players,
       dataSource: store.getDataSource(),
     });
@@ -188,6 +206,48 @@ export function createApp(
     }
   });
 
+  app.post('/api/sync/open', async (_req: Request, res: Response) => {
+    const currentPlayers = store.getPlayers();
+    const syncResult = await syncFromOpenSources(currentPlayers);
+
+    if (syncResult.ok && (syncResult.status === 'synced' || syncResult.status === 'partial')) {
+      const players = store.applyOpenSync(syncResult.updatedPlayers, {
+        status: syncResult.status,
+        vrsFile: syncResult.vrsFile,
+        rostersUpdated: syncResult.rostersUpdated,
+        message: syncResult.message,
+      });
+
+      const response: OpenSyncResponse = {
+        ok: true,
+        status: syncResult.status,
+        message: syncResult.message,
+        vrsFile: syncResult.vrsFile,
+        rostersUpdated: syncResult.rostersUpdated,
+        portraitsUpdated: syncResult.portraitsUpdated,
+        changes: syncResult.changes,
+        dataSource: store.getDataSource(),
+        players,
+      };
+      res.json(response);
+      return;
+    }
+
+    store.recordSyncStatus('error', null, syncResult.message);
+    const response: OpenSyncResponse = {
+      ok: false,
+      status: 'error',
+      message: syncResult.message,
+      vrsFile: syncResult.vrsFile,
+      rostersUpdated: 0,
+      portraitsUpdated: 0,
+      changes: [],
+      dataSource: store.getDataSource(),
+      players: store.getPlayers(),
+    };
+    res.json(response);
+  });
+
   app.post('/api/sync/hltv', async (_req: Request, res: Response) => {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 6000);
@@ -198,7 +258,7 @@ export function createApp(
         signal: controller.signal,
         headers: {
           'User-Agent':
-            'HLTV-Top20-Calculator/1.0 (+https://localhost; educational analytics research)',
+            'HLTV-Top20-Calculator/1.1 (+https://github.com/xiaolongzhu44/hltv-top20-calculator)',
           Accept:
             'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
           'Accept-Language': 'en-US,en;q=0.9',
@@ -208,7 +268,7 @@ export function createApp(
       const html = await response.text();
 
       if (isCloudflareBlocked(response.status, html, response.headers)) {
-        const message = `HLTV 官网当前启用了 Cloudflare 防护（HTTP ${response.status}），无法直接自动抓取。已保留已验证的 2025-2026 官方快照数据；您可在浏览器打开 HLTV Stats 页面复制表格 HTML、CSV 或 JSON，通过「导入/编辑数据」实时更新。`;
+        const message = `HLTV 官网当前启用了 Cloudflare 防护（HTTP ${response.status}），无法直接自动抓取。已保留当前数据；请使用「同步最新阵容」(Valve VRS)、桌面端「HLTV 实时采集」窗口或浏览器书签脚本导入实时统计。`;
         store.recordSyncStatus('cloudflare_protected', false, message);
 
         const payload: SyncHltvResponse = {
@@ -239,10 +299,10 @@ export function createApp(
         return;
       }
 
-      const parsed = parseHltvStatsHtml(html, store.getPlayers(), 'hltv_live');
+      const parsed = parseHltvStatsHtml(html, store.getPlayers(), 'hltv_live', 'overall');
       if (parsed.length === 0) {
         const message =
-          'HLTV 返回页面未包含可解析的选手统计表格（可能触发了站点校验或结构变更），已保留已验证快照数据。';
+          'HLTV 返回页面未包含可解析的选手统计表格（可能触发了站点校验或结构变更），已保留当前数据。';
         store.recordSyncStatus('cloudflare_protected', false, message);
 
         const payload: SyncHltvResponse = {
@@ -277,7 +337,7 @@ export function createApp(
         : err instanceof Error
           ? err.message
           : '网络错误';
-      const message = `连接 HLTV 失败（${detail}），已保留已验证的官方快照数据。`;
+      const message = `连接 HLTV 失败（${detail}），已保留当前选手数据。`;
       store.recordSyncStatus('error', false, message);
 
       const payload: SyncHltvResponse = {
@@ -297,7 +357,7 @@ export function createApp(
     try {
       let body: ImportPlayersRequest;
       if (typeof req.body === 'string') {
-        body = { format: 'auto', mode: 'merge', payload: req.body };
+        body = { format: 'auto', mode: 'merge', targetSplit: 'overall', payload: req.body };
       } else {
         body = (req.body ?? {}) as ImportPlayersRequest;
       }
@@ -305,51 +365,67 @@ export function createApp(
       if (
         body.payload === undefined ||
         body.payload === null ||
-        (typeof body.payload === 'string' && body.payload.trim().length === 0)
+        (typeof body.payload === 'string' && body.payload.trim().length === 0) ||
+        (Array.isArray(body.payload) && body.payload.length === 0)
       ) {
         res.status(400).json({
           ok: false,
-          message: '请提供 JSON、CSV 或 HLTV 表格 HTML 数据。',
+          message: '请提供 JSON、CSV、HLTV 表格 HTML 或采集行数据。',
         });
         return;
       }
 
       const mode = body.mode === 'replace' ? 'replace' : 'merge';
+      const targetSplit = normalizeTargetSplit(body.targetSplit);
       const formatDetected = detectFormat(body.payload, body.format);
       const existing = store.getPlayers();
 
       let imported: PlayerRecord[] = [];
-      if (formatDetected === 'json') {
-        imported = parseJsonPlayers(body.payload, existing);
+      if (formatDetected === 'hltv-rows') {
+        imported = parseHltvCapturedRows(body.payload, existing, targetSplit, 'imported');
+      } else if (formatDetected === 'json') {
+        imported = parseJsonPlayers(body.payload, existing, targetSplit);
       } else if (formatDetected === 'html') {
-        imported = parseHltvStatsHtml(String(body.payload), existing, 'imported');
+        imported = parseHltvStatsHtml(
+          String(body.payload),
+          existing,
+          'imported',
+          targetSplit,
+        );
       } else {
-        imported = parseCsvPlayers(String(body.payload), existing);
+        imported = parseCsvPlayers(String(body.payload), existing, targetSplit);
       }
 
       if (imported.length === 0) {
         res.status(400).json({
           ok: false,
           formatDetected,
+          targetSplit,
           message: `未能从 ${formatDetected.toUpperCase()} 内容中解析出有效选手数据，请检查字段格式（至少需包含 nickname 与 rating21/rating）。`,
         });
         return;
       }
 
       const modeText = mode === 'replace' ? '替换' : '合并';
-      const message = `已成功解析 ${imported.length} 名选手（${formatDetected.toUpperCase()}）并${modeText}到计算池。`;
-      const updatedPlayers = store.applyImport(imported, mode, message);
+      const splitLabel = SPLIT_LABELS[targetSplit] ?? targetSplit;
+      const message = `已成功解析 ${imported.length} 名选手（${formatDetected.toUpperCase()} · ${splitLabel}）并${modeText}到计算池。`;
+      const updatedPlayers = store.applyImport(imported, mode, message, {
+        formatDetected,
+        targetSplit,
+      });
 
-      res.json({
+      const response: ImportPlayersResponse = {
         ok: true,
         importedCount: imported.length,
         totalPlayers: updatedPlayers.length,
         formatDetected,
         mode,
+        targetSplit,
         message,
         dataSource: store.getDataSource(),
         players: updatedPlayers,
-      });
+      };
+      res.json(response);
     } catch (err) {
       res.status(400).json({
         ok: false,
@@ -389,7 +465,7 @@ export function createApp(
         method: 'GET',
         signal: controller.signal,
         headers: {
-          'User-Agent': 'HLTV-Top20-Calculator/1.0 (+https://localhost)',
+          'User-Agent': 'HLTV-Top20-Calculator/1.1 (+https://localhost)',
           Accept: 'image/avif,image/webp,image/png,image/jpeg,image/*,*/*;q=0.8',
         },
       });

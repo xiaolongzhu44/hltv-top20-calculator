@@ -354,7 +354,7 @@ describe('Import & HLTV HTML Parsers', () => {
     const parsed = parseHltvStatsHtml(sampleHtml, existing, 'imported');
     expect(parsed).toHaveLength(1);
     expect(parsed[0].nickname).toBe('donk');
-    expect(parsed[0].team).toBe('Spirit');
+    expect(parsed[0].team).toBe('Team Spirit');
     expect(parsed[0].stats.rating21).toBe(1.37);
     expect(parsed[0].stats.mapsPlayed).toBe(120);
     expect(parsed[0].hltvProfileUrl).toBe(

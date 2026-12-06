@@ -1,6 +1,6 @@
 {
   "name": "hltv-top20-desktop",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "HLTV Top 20 实时计算引擎 — Windows Desktop App",
   "author": "xiaolongzhu44",
@@ -26,6 +26,8 @@
     "files": [
       "main.cjs",
       "preload.cjs",
+      "capture-preload.cjs",
+      "capture-toolbar.html",
       "assets/icon.png",
       "assets/icon.ico",
       "dist/server/**/*",

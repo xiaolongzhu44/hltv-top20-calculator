@@ -2,10 +2,33 @@ import * as cheerio from 'cheerio';
 import type {
   Accolade,
   EventTier,
+  HltvCapturedRow,
+  ImportTargetSplit,
   PlayerRecord,
   PlayerStats,
   TournamentRecord,
 } from '../../shared/types';
+import { resolveTeamMetadata } from './openSync';
+
+export const VALID_TARGET_SPLITS: readonly ImportTargetSplit[] = [
+  'overall',
+  'bigEvents',
+  'majors',
+  'arena',
+  'vsTop5',
+  'vsTop10',
+  'vsTop20',
+] as const;
+
+export function normalizeTargetSplit(input?: unknown): ImportTargetSplit {
+  if (
+    typeof input === 'string' &&
+    (VALID_TARGET_SPLITS as readonly string[]).includes(input)
+  ) {
+    return input as ImportTargetSplit;
+  }
+  return 'overall';
+}
 
 function slugifyId(name: string): string {
   return (
@@ -52,6 +75,62 @@ function defaultStatsFromRating(rating21: number, maps = 70, kd = 1.15): PlayerS
     openingKillRating: Number(Math.max(0.85, Math.min(1.45, clampedR - 0.02)).toFixed(2)),
     clutchesWon: Math.max(5, Math.round(maps * 0.35)),
   };
+}
+
+export function applySplitToStats(
+  baseStats: PlayerStats,
+  incoming: { rating?: number; mapsPlayed?: number; kdRatio?: number },
+  targetSplit: ImportTargetSplit,
+): PlayerStats {
+  const next: PlayerStats = { ...baseStats };
+  const validRating =
+    typeof incoming.rating === 'number' &&
+    Number.isFinite(incoming.rating) &&
+    incoming.rating >= 0.4 &&
+    incoming.rating <= 2.2
+      ? Number(incoming.rating.toFixed(2))
+      : undefined;
+  const validMaps =
+    typeof incoming.mapsPlayed === 'number' &&
+    Number.isFinite(incoming.mapsPlayed) &&
+    incoming.mapsPlayed > 0
+      ? Math.round(incoming.mapsPlayed)
+      : undefined;
+  const validKd =
+    typeof incoming.kdRatio === 'number' &&
+    Number.isFinite(incoming.kdRatio) &&
+    incoming.kdRatio > 0
+      ? Number(incoming.kdRatio.toFixed(2))
+      : undefined;
+
+  switch (targetSplit) {
+    case 'overall':
+      if (validRating !== undefined) next.rating21 = validRating;
+      if (validMaps !== undefined) next.mapsPlayed = validMaps;
+      if (validKd !== undefined) next.kdRatio = validKd;
+      break;
+    case 'bigEvents':
+      if (validRating !== undefined) next.bigEventRating = validRating;
+      if (validMaps !== undefined) next.bigEventMaps = validMaps;
+      break;
+    case 'majors':
+      if (validRating !== undefined) next.majorRating = validRating;
+      break;
+    case 'arena':
+      if (validRating !== undefined) next.arenaPlayoffRating = validRating;
+      break;
+    case 'vsTop5':
+      if (validRating !== undefined) next.vsTop5Rating = validRating;
+      break;
+    case 'vsTop10':
+      if (validRating !== undefined) next.vsTop10Rating = validRating;
+      break;
+    case 'vsTop20':
+      if (validRating !== undefined) next.vsTop20Rating = validRating;
+      break;
+  }
+
+  return next;
 }
 
 function findMatchingExisting(
@@ -105,10 +184,17 @@ function normalizeEvents(raw: unknown): TournamentRecord[] {
 }
 
 export function detectFormat(
-  payload: string | PlayerRecord[],
-  hint?: 'auto' | 'json' | 'csv' | 'html',
-): 'json' | 'csv' | 'html' {
+  payload: string | PlayerRecord[] | HltvCapturedRow[],
+  hint?: 'auto' | 'json' | 'csv' | 'html' | 'hltv-rows',
+): 'json' | 'csv' | 'html' | 'hltv-rows' {
   if (hint && hint !== 'auto') return hint;
+  if (Array.isArray(payload)) {
+    const first = payload[0] as unknown as Record<string, unknown> | undefined;
+    if (first && typeof first === 'object' && !('stats' in first) && 'rating' in first) {
+      return 'hltv-rows';
+    }
+    return 'json';
+  }
   if (typeof payload !== 'string') return 'json';
   const trimmed = payload.trim();
   if (trimmed.startsWith('[') || trimmed.startsWith('{')) return 'json';
@@ -116,9 +202,110 @@ export function detectFormat(
   return 'csv';
 }
 
+export function parseHltvCapturedRows(
+  payload: string | HltvCapturedRow[] | unknown,
+  existingPlayers: PlayerRecord[],
+  targetSplit: ImportTargetSplit = 'overall',
+  sourceTag: 'hltv_live' | 'imported' = 'imported',
+): PlayerRecord[] {
+  const parsedRaw = typeof payload === 'string' ? JSON.parse(payload) : payload;
+  const rows: unknown[] = Array.isArray(parsedRaw)
+    ? parsedRaw
+    : parsedRaw &&
+        typeof parsedRaw === 'object' &&
+        Array.isArray((parsedRaw as Record<string, unknown>).rows)
+      ? ((parsedRaw as Record<string, unknown>).rows as unknown[])
+      : parsedRaw &&
+          typeof parsedRaw === 'object' &&
+          Array.isArray((parsedRaw as Record<string, unknown>).players)
+        ? ((parsedRaw as Record<string, unknown>).players as unknown[])
+        : [];
+
+  const now = new Date().toISOString();
+  const result: PlayerRecord[] = [];
+  const seen = new Set<string>();
+
+  for (const item of rows) {
+    if (!item || typeof item !== 'object') continue;
+    const row = item as Record<string, unknown>;
+    const nickname = String(row.nickname ?? row.player ?? row.name ?? '').trim();
+    if (!nickname) continue;
+
+    const dedupeKey = nickname.toLowerCase();
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
+
+    const ratingVal = toNum(row.rating ?? row.rating21, NaN);
+    const mapsVal = toNum(row.mapsPlayed ?? row.maps, NaN);
+    const kdVal = toNum(row.kdRatio ?? row.kd, NaN);
+
+    if (!Number.isFinite(ratingVal) && !Number.isFinite(mapsVal)) continue;
+
+    const existing = findMatchingExisting({ nickname }, existingPlayers);
+    const baseStats =
+      existing?.stats ??
+      defaultStatsFromRating(
+        Number.isFinite(ratingVal) ? ratingVal : 1.1,
+        Number.isFinite(mapsVal) && mapsVal > 0 ? mapsVal : 70,
+        Number.isFinite(kdVal) && kdVal > 0 ? kdVal : 1.15,
+      );
+
+    const updatedStats = applySplitToStats(
+      baseStats,
+      {
+        rating: Number.isFinite(ratingVal) ? ratingVal : undefined,
+        mapsPlayed: Number.isFinite(mapsVal) ? mapsVal : undefined,
+        kdRatio: Number.isFinite(kdVal) ? kdVal : undefined,
+      },
+      targetSplit,
+    );
+
+    const rawTeam = typeof row.team === 'string' ? row.team.trim() : '';
+    const shouldUpdateTeam = rawTeam.length > 0 && (targetSplit === 'overall' || !existing);
+    const resolvedTeam = shouldUpdateTeam
+      ? resolveTeamMetadata(rawTeam, existing?.teamColor)
+      : existing
+        ? {
+            team: existing.team,
+            teamTag: existing.teamTag,
+            teamColor: existing.teamColor,
+          }
+        : resolveTeamMetadata('Unknown');
+
+    const rawProfileUrl =
+      typeof row.hltvProfileUrl === 'string' && row.hltvProfileUrl.trim().length > 0
+        ? row.hltvProfileUrl.trim()
+        : undefined;
+
+    result.push({
+      id: existing?.id ?? slugifyId(nickname),
+      nickname: existing?.nickname ?? nickname,
+      realName: existing?.realName ?? nickname,
+      countryCode: existing?.countryCode ?? 'EU',
+      countryName: existing?.countryName ?? 'International',
+      age: existing?.age ?? 22,
+      team: resolvedTeam.team,
+      teamTag: resolvedTeam.teamTag,
+      teamColor: resolvedTeam.teamColor,
+      role: existing?.role ?? 'Rifler',
+      photoUrl: existing?.photoUrl,
+      hltvProfileUrl: rawProfileUrl ?? existing?.hltvProfileUrl,
+      stats: updatedStats,
+      mvps: existing?.mvps ?? [],
+      evps: existing?.evps ?? [],
+      notableEvents: existing?.notableEvents ?? [],
+      source: sourceTag,
+      updatedAt: now,
+    });
+  }
+
+  return result;
+}
+
 export function parseJsonPlayers(
   payload: string | unknown,
   existingPlayers: PlayerRecord[],
+  targetSplit: ImportTargetSplit = 'overall',
 ): PlayerRecord[] {
   const parsed = typeof payload === 'string' ? JSON.parse(payload) : payload;
   const list: unknown[] = Array.isArray(parsed)
@@ -163,46 +350,65 @@ export function parseJsonPlayers(
     );
     const baseStats = existing?.stats ?? defaultStatsFromRating(ratingVal, mapsVal, kdVal);
 
-    const stats: PlayerStats = {
-      rating21: toNum(rawStats.rating21 ?? rawStats.rating, baseStats.rating21),
-      dpr: toNum(rawStats.dpr, baseStats.dpr),
-      kast: toNum(rawStats.kast, baseStats.kast),
-      impact: toNum(rawStats.impact, baseStats.impact),
-      adr: toNum(rawStats.adr, baseStats.adr),
-      kpr: toNum(rawStats.kpr, baseStats.kpr),
-      kdRatio: toNum(rawStats.kdRatio ?? rawStats.kd, baseStats.kdRatio),
-      headshotPct: toNum(rawStats.headshotPct ?? rawStats.hs, baseStats.headshotPct),
-      mapsPlayed: Math.round(toNum(rawStats.mapsPlayed ?? rawStats.maps, baseStats.mapsPlayed)),
-      bigEventMaps: Math.round(
-        toNum(rawStats.bigEventMaps, existing ? baseStats.bigEventMaps : Math.round(mapsVal * 0.72)),
-      ),
-      bigEventRating: toNum(rawStats.bigEventRating, baseStats.bigEventRating),
-      majorRating: toNum(rawStats.majorRating, baseStats.majorRating),
-      arenaPlayoffRating: toNum(rawStats.arenaPlayoffRating, baseStats.arenaPlayoffRating),
-      vsTop5Rating: toNum(rawStats.vsTop5Rating, baseStats.vsTop5Rating),
-      vsTop10Rating: toNum(rawStats.vsTop10Rating, baseStats.vsTop10Rating),
-      vsTop20Rating: toNum(rawStats.vsTop20Rating, baseStats.vsTop20Rating),
-      mapsAbove100Pct: toNum(rawStats.mapsAbove100Pct, baseStats.mapsAbove100Pct),
-      mapsAbove115Pct: toNum(rawStats.mapsAbove115Pct, baseStats.mapsAbove115Pct),
-      openingKillRating: toNum(rawStats.openingKillRating, baseStats.openingKillRating),
-      clutchesWon: Math.round(toNum(rawStats.clutchesWon, baseStats.clutchesWon)),
-    };
+    let stats: PlayerStats;
+    if (targetSplit !== 'overall' && !(obj.stats && typeof obj.stats === 'object')) {
+      stats = applySplitToStats(
+        baseStats,
+        {
+          rating: toNum(rawStats.rating ?? rawStats.rating21, NaN),
+          mapsPlayed: toNum(rawStats.mapsPlayed ?? rawStats.maps, NaN),
+          kdRatio: toNum(rawStats.kdRatio ?? rawStats.kd, NaN),
+        },
+        targetSplit,
+      );
+    } else {
+      stats = {
+        rating21: toNum(rawStats.rating21 ?? rawStats.rating, baseStats.rating21),
+        dpr: toNum(rawStats.dpr, baseStats.dpr),
+        kast: toNum(rawStats.kast, baseStats.kast),
+        impact: toNum(rawStats.impact, baseStats.impact),
+        adr: toNum(rawStats.adr, baseStats.adr),
+        kpr: toNum(rawStats.kpr, baseStats.kpr),
+        kdRatio: toNum(rawStats.kdRatio ?? rawStats.kd, baseStats.kdRatio),
+        headshotPct: toNum(rawStats.headshotPct ?? rawStats.hs, baseStats.headshotPct),
+        mapsPlayed: Math.round(toNum(rawStats.mapsPlayed ?? rawStats.maps, baseStats.mapsPlayed)),
+        bigEventMaps: Math.round(
+          toNum(rawStats.bigEventMaps, existing ? baseStats.bigEventMaps : Math.round(mapsVal * 0.72)),
+        ),
+        bigEventRating: toNum(rawStats.bigEventRating, baseStats.bigEventRating),
+        majorRating: toNum(rawStats.majorRating, baseStats.majorRating),
+        arenaPlayoffRating: toNum(rawStats.arenaPlayoffRating, baseStats.arenaPlayoffRating),
+        vsTop5Rating: toNum(rawStats.vsTop5Rating, baseStats.vsTop5Rating),
+        vsTop10Rating: toNum(rawStats.vsTop10Rating, baseStats.vsTop10Rating),
+        vsTop20Rating: toNum(rawStats.vsTop20Rating, baseStats.vsTop20Rating),
+        mapsAbove100Pct: toNum(rawStats.mapsAbove100Pct, baseStats.mapsAbove100Pct),
+        mapsAbove115Pct: toNum(rawStats.mapsAbove115Pct, baseStats.mapsAbove115Pct),
+        openingKillRating: toNum(rawStats.openingKillRating, baseStats.openingKillRating),
+        clutchesWon: Math.round(toNum(rawStats.clutchesWon, baseStats.clutchesWon)),
+      };
+    }
 
-    const team = String(obj.team ?? existing?.team ?? 'Free Agent');
-    const teamTag = String(
-      obj.teamTag ?? existing?.teamTag ?? team.slice(0, 4).toUpperCase(),
-    );
+    const rawTeam = typeof obj.team === 'string' ? obj.team.trim() : '';
+    const teamMeta = rawTeam
+      ? resolveTeamMetadata(rawTeam, existing?.teamColor)
+      : existing
+        ? {
+            team: existing.team,
+            teamTag: existing.teamTag,
+            teamColor: existing.teamColor,
+          }
+        : { team: 'Free Agent', teamTag: 'FA', teamColor: '#38bdf8' };
 
     result.push({
       id: String(obj.id ?? existing?.id ?? slugifyId(nickname)),
-      nickname,
+      nickname: existing?.nickname ?? nickname,
       realName: String(obj.realName ?? existing?.realName ?? nickname),
       countryCode: String(obj.countryCode ?? existing?.countryCode ?? 'EU').toUpperCase(),
       countryName: String(obj.countryName ?? existing?.countryName ?? 'Europe'),
       age: Math.round(toNum(obj.age, existing?.age ?? 22)),
-      team,
-      teamTag,
-      teamColor: String(obj.teamColor ?? existing?.teamColor ?? '#38bdf8'),
+      team: teamMeta.team,
+      teamTag: String(obj.teamTag ?? teamMeta.teamTag),
+      teamColor: String(obj.teamColor ?? teamMeta.teamColor),
       role: String(obj.role ?? existing?.role ?? 'Rifler'),
       photoUrl: typeof obj.photoUrl === 'string' ? obj.photoUrl : existing?.photoUrl,
       hltvProfileUrl:
@@ -251,6 +457,7 @@ function splitCsvLine(line: string): string[] {
 export function parseCsvPlayers(
   csvText: string,
   existingPlayers: PlayerRecord[],
+  targetSplit: ImportTargetSplit = 'overall',
 ): PlayerRecord[] {
   const lines = csvText
     .split(/\r?\n/)
@@ -326,16 +533,16 @@ export function parseCsvPlayers(
     }
   }
 
-  return parseJsonPlayers(rawObjects, existingPlayers);
+  return parseJsonPlayers(rawObjects, existingPlayers, targetSplit);
 }
 
 export function parseHltvStatsHtml(
   html: string,
   existingPlayers: PlayerRecord[],
   sourceTag: 'hltv_live' | 'imported' = 'imported',
+  targetSplit: ImportTargetSplit = 'overall',
 ): PlayerRecord[] {
   const $ = cheerio.load(html);
-  const now = new Date().toISOString();
 
   // Primary HLTV stats table selector, with generic fallback
   let rows = $('table.stats-table.player-ratings-table tbody tr');
@@ -346,7 +553,7 @@ export function parseHltvStatsHtml(
     rows = $('table tbody tr');
   }
 
-  const parsed: PlayerRecord[] = [];
+  const capturedRows: HltvCapturedRow[] = [];
   const seen = new Set<string>();
 
   rows.each((_idx, el) => {
@@ -382,7 +589,7 @@ export function parseHltvStatsHtml(
     if (!Number.isFinite(ratingVal) || ratingVal < 0.4 || ratingVal > 2.2) return;
 
     const statsDetailCells = row.find('td.statsDetail');
-    const mapsVal = toNum(statsDetailCells.eq(0).text().trim(), 0);
+    const mapsVal = toNum(statsDetailCells.eq(0).text().trim(), NaN);
     const kdVal = toNum(
       statsDetailCells.length >= 3
         ? statsDetailCells.eq(2).text().trim()
@@ -390,54 +597,17 @@ export function parseHltvStatsHtml(
       NaN,
     );
 
-    const existing = findMatchingExisting({ nickname }, existingPlayers);
-    const fallbackStats = defaultStatsFromRating(
-      ratingVal,
-      mapsVal > 0 ? mapsVal : 75,
-      Number.isFinite(kdVal) ? kdVal : 1.15,
-    );
-
-    const mergedStats: PlayerStats = existing
-      ? {
-          ...existing.stats,
-          rating21: Number(ratingVal.toFixed(2)),
-          mapsPlayed: mapsVal > 0 ? Math.round(mapsVal) : existing.stats.mapsPlayed,
-          kdRatio: Number.isFinite(kdVal) ? Number(kdVal.toFixed(2)) : existing.stats.kdRatio,
-        }
-      : fallbackStats;
-
-    const team = teamFromHtml || existing?.team || 'Unknown';
-    const teamTag =
-      existing?.teamTag ||
-      team
-        .replace(/[^A-Za-z0-9]/g, '')
-        .slice(0, 4)
-        .toUpperCase() ||
-      'CS2';
-
-    parsed.push({
-      id: existing?.id ?? slugifyId(nickname),
+    capturedRows.push({
       nickname,
-      realName: existing?.realName ?? nickname,
-      countryCode: existing?.countryCode ?? 'EU',
-      countryName: existing?.countryName ?? 'International',
-      age: existing?.age ?? 22,
-      team,
-      teamTag,
-      teamColor: existing?.teamColor ?? '#38bdf8',
-      role: existing?.role ?? 'Rifler',
-      photoUrl: existing?.photoUrl,
-      hltvProfileUrl: hltvProfileUrl ?? existing?.hltvProfileUrl,
-      stats: mergedStats,
-      mvps: existing?.mvps ?? [],
-      evps: existing?.evps ?? [],
-      notableEvents: existing?.notableEvents ?? [],
-      source: sourceTag,
-      updatedAt: now,
+      team: teamFromHtml || undefined,
+      mapsPlayed: Number.isFinite(mapsVal) && mapsVal > 0 ? Math.round(mapsVal) : undefined,
+      kdRatio: Number.isFinite(kdVal) && kdVal > 0 ? kdVal : undefined,
+      rating: ratingVal,
+      hltvProfileUrl,
     });
   });
 
-  return parsed;
+  return parseHltvCapturedRows(capturedRows, existingPlayers, targetSplit, sourceTag);
 }
 
 export function mergePlayers(

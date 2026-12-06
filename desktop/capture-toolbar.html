@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HLTV 采集控制栏</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 76px;
+        overflow: hidden;
+        background: #0b1120;
+        color: #e2e8f0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        border-bottom: 1px solid #1e293b;
+        user-select: none;
+      }
+      .bar {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 76px;
+        padding: 6px 12px;
+        gap: 4px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 28px;
+      }
+      .row-top {
+        justify-content: space-between;
+      }
+      .group {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .nav-btn {
+        height: 26px;
+        min-width: 28px;
+        padding: 0 7px;
+        border-radius: 6px;
+        border: 1px solid #334155;
+        background: #131c31;
+        color: #cbd5e1;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.12s ease;
+      }
+      .nav-btn:hover {
+        background: #1e293b;
+        color: #f8fafc;
+        border-color: #475569;
+      }
+      .preset-btn {
+        height: 26px;
+        padding: 0 9px;
+        border-radius: 6px;
+        border: 1px solid #26334d;
+        background: #111a2e;
+        color: #cbd5e1;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.12s ease;
+      }
+      .preset-btn:hover {
+        background: #1e293b;
+        border-color: #38bdf8;
+        color: #f8fafc;
+      }
+      .preset-btn.active {
+        background: rgba(56, 189, 248, 0.18);
+        border-color: #38bdf8;
+        color: #7dd3fc;
+      }
+      .split-label {
+        font-size: 11px;
+        color: #94a3b8;
+        white-space: nowrap;
+      }
+      .split-select {
+        height: 26px;
+        padding: 0 8px;
+        border-radius: 6px;
+        border: 1px solid #334155;
+        background: #0f172a;
+        color: #f1f5f9;
+        font-size: 12px;
+        outline: none;
+      }
+      .split-select:focus {
+        border-color: #f59e0b;
+      }
+      .hint {
+        font-size: 11.5px;
+        color: #94a3b8;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        flex: 1;
+      }
+      .hint strong {
+        color: #fbbf24;
+        font-weight: 600;
+      }
+      .status-pill {
+        font-size: 11.5px;
+        padding: 2px 9px;
+        border-radius: 999px;
+        border: 1px solid #334155;
+        background: #131c31;
+        color: #cbd5e1;
+        white-space: nowrap;
+        max-width: 340px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .status-pill.ok {
+        border-color: rgba(16, 185, 129, 0.5);
+        background: rgba(16, 185, 129, 0.14);
+        color: #6ee7b7;
+      }
+      .status-pill.warn {
+        border-color: rgba(245, 158, 11, 0.5);
+        background: rgba(245, 158, 11, 0.14);
+        color: #fcd34d;
+      }
+      .status-pill.err {
+        border-color: rgba(244, 63, 94, 0.5);
+        background: rgba(244, 63, 94, 0.14);
+        color: #fda4af;
+      }
+      .extract-btn {
+        height: 28px;
+        padding: 0 14px;
+        border-radius: 7px;
+        border: 1px solid #fbbf24;
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: #0b1120;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+        transition: all 0.12s ease;
+      }
+      .extract-btn:hover:not(:disabled) {
+        filter: brightness(1.08);
+        transform: translateY(-0.5px);
+      }
+      .extract-btn:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <div class="row row-top">
+        <div class="group">
+          <button id="btn-back" class="nav-btn" title="后退">←</button>
+          <button id="btn-reload" class="nav-btn" title="刷新页面">↻</button>
+          <button class="preset-btn" data-split="overall">2026 总榜</button>
+          <button class="preset-btn" data-split="bigEvents">Big Events</button>
+          <button class="preset-btn" data-split="majors">Majors</button>
+          <button class="preset-btn" data-split="arena">淘汰赛/场馆</button>
+          <button class="preset-btn" data-split="vsTop10">vs Top 10</button>
+          <button class="preset-btn" data-split="vsTop5">vs Top 5</button>
+        </div>
+        <div class="group">
+          <span class="split-label">写入维度</span>
+          <select id="split-select" class="split-select">
+            <option value="overall">总榜 Rating 2.1 (overall)</option>
+            <option value="bigEvents">大型赛事 (bigEvents)</option>
+            <option value="majors">Major 大赛 (majors)</option>
+            <option value="arena">淘汰赛/场馆 (arena)</option>
+            <option value="vsTop10">对阵 Top 10 (vsTop10)</option>
+            <option value="vsTop5">对阵 Top 5 (vsTop5)</option>
+            <option value="vsTop20">对阵 Top 20 (vsTop20)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="hint">
+          提示：如出现 Cloudflare 人机验证请直接完成，待选手表格显示后点击<strong>「提取当前页数据」</strong>
+        </div>
+        <span id="status-pill" class="status-pill">正在加载 HLTV...</span>
+        <button id="btn-extract" class="extract-btn">提取当前页数据</button>
+      </div>
+    </div>
+
+    <script>
+      const api = window.captureToolbar;
+      const presetBtns = Array.from(document.querySelectorAll('.preset-btn'));
+      const splitSelect = document.getElementById('split-select');
+      const statusPill = document.getElementById('status-pill');
+      const btnExtract = document.getElementById('btn-extract');
+      const btnBack = document.getElementById('btn-back');
+      const btnReload = document.getElementById('btn-reload');
+
+      function setStatus(text, tone = '') {
+        statusPill.textContent = text;
+        statusPill.className = 'status-pill' + (tone ? ' ' + tone : '');
+      }
+
+      function applyState(state) {
+        if (!state) return;
+        if (state.split) {
+          splitSelect.value = state.split;
+          presetBtns.forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.split === state.split);
+          });
+        }
+        if (state.statusText) {
+          setStatus(state.statusText, state.statusTone || '');
+        }
+      }
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const split = btn.dataset.split;
+          api.navigatePreset(split);
+        });
+      });
+
+      splitSelect.addEventListener('change', () => {
+        api.setSplit(splitSelect.value);
+      });
+
+      btnBack.addEventListener('click', () => api.goBack());
+      btnReload.addEventListener('click', () => api.reload());
+
+      btnExtract.addEventListener('click', async () => {
+        btnExtract.disabled = true;
+        setStatus('正在解析当前页选手数据...', 'warn');
+        try {
+          const res = await api.extractCurrentPage();
+          if (res && res.ok) {
+            setStatus(res.message || `已同步 ${res.count} 名选手数据`, 'ok');
+          } else {
+            setStatus((res && res.message) || '提取失败，请确认页面已显示表格', 'err');
+          }
+        } catch (err) {
+          setStatus('提取异常：' + (err && err.message ? err.message : String(err)), 'err');
+        } finally {
+          btnExtract.disabled = false;
+        }
+      });
+
+      api.onStateUpdate(applyState);
+      api.getState().then(applyState);
+    </script>
+  </body>
+</html>

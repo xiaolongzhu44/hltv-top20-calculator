@@ -2,23 +2,27 @@ import React from 'react';
 import {
   Activity,
   Database,
+  Globe,
+  MonitorDown,
   RefreshCw,
   SlidersHorizontal,
   Sparkles,
   Trophy,
-  Upload,
 } from 'lucide-react';
 import type { DataSourceStatus } from '@shared/types';
+import { SPLIT_LABEL_MAP } from '../utils/hltvPresets';
 
 interface TopCommandBarProps {
   dataSource: DataSourceStatus | null;
   playerCount: number;
   eligibleCount: number;
-  isSyncing: boolean;
+  isDesktop: boolean;
+  isSyncingOpen: boolean;
   showWeightTuner: boolean;
   overrideCount: number;
-  onSyncHltv: () => void;
-  onOpenImportModal: () => void;
+  onSyncOpen: () => void;
+  onOpenDesktopCapture: () => void;
+  onOpenDataCenter: () => void;
   onToggleWeightTuner: () => void;
   onOpenWhatIf: () => void;
 }
@@ -32,28 +36,34 @@ function getSourceBadge(dataSource: DataSourceStatus | null) {
     };
   }
   switch (dataSource.mode) {
-    case 'hltv_live':
+    case 'live_hltv':
       return {
-        label: 'Live HLTV 实时数据',
+        label: 'HLTV 实时同步',
         dotClass: 'bg-emerald-400 animate-pulse',
         badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
       };
+    case 'hltv_capture':
+      return {
+        label: 'HLTV 实时采集',
+        dotClass: 'bg-emerald-400 animate-pulse',
+        badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
+      };
+    case 'open_sync':
+      return {
+        label: 'Valve VRS 实时阵容',
+        dotClass: 'bg-cyan-400 animate-pulse',
+        badgeClass: 'bg-cyan-500/15 text-cyan-200 border-cyan-500/40',
+      };
     case 'custom_import':
       return {
-        label: '自定义导入数据',
+        label: '自定义导入',
         dotClass: 'bg-amber-400',
         badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
-      };
-    case 'merged':
-      return {
-        label: '快照 + 自定义合并',
-        dotClass: 'bg-indigo-400',
-        badgeClass: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35',
       };
     case 'snapshot':
     default:
       return {
-        label: '官方验证快照 (2025–26)',
+        label: '2026 官方基线快照',
         dotClass: 'bg-sky-400',
         badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/35',
       };
@@ -64,15 +74,18 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
   dataSource,
   playerCount,
   eligibleCount,
-  isSyncing,
+  isDesktop,
+  isSyncingOpen,
   showWeightTuner,
   overrideCount,
-  onSyncHltv,
-  onOpenImportModal,
+  onSyncOpen,
+  onOpenDesktopCapture,
+  onOpenDataCenter,
   onToggleWeightTuner,
   onOpenWhatIf,
 }) => {
   const sourceBadge = getSourceBadge(dataSource);
+  const capturedSplits = dataSource?.capturedSplits ?? [];
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#243248] bg-[#0b1120]/95 backdrop-blur-md">
@@ -92,17 +105,27 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
               </h1>
               <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold uppercase tracking-wider bg-[#151e2e] text-sky-300 border border-[#243248]">
                 <Activity className="w-3 h-3" />
-                CS2 Analytics
+                CS2 Analytics v1.1
               </span>
             </div>
 
-            <div className="flex items-center gap-2.5 mt-0.5 flex-wrap text-xs text-slate-400">
+            <div className="flex items-center gap-2 mt-0.5 flex-wrap text-xs text-slate-400">
               <span
                 className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[11px] font-medium ${sourceBadge.badgeClass}`}
               >
                 <span className={`w-1.5 h-1.5 rounded-full ${sourceBadge.dotClass}`} />
                 {sourceBadge.label}
               </span>
+
+              {capturedSplits.length > 0 && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-300 border border-emerald-500/30 text-[11px] font-medium">
+                  已采集:{' '}
+                  {capturedSplits
+                    .map((sp) => SPLIT_LABEL_MAP[sp] ?? sp)
+                    .join(' / ')}
+                </span>
+              )}
+
               <span className="inline-flex items-center gap-1 tabular-nums text-[11px] text-slate-400">
                 <Database className="w-3 h-3 text-slate-500" />
                 选手池 {eligibleCount}/{playerCount} 人
@@ -113,23 +136,37 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
 
         {/* Action Controls */}
         <div className="flex items-center gap-2 flex-wrap">
+          {isDesktop && (
+            <button
+              type="button"
+              onClick={onOpenDesktopCapture}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-emerald-500/25 to-sky-500/25 hover:from-emerald-500/35 hover:to-sky-500/35 text-emerald-200 border border-emerald-400/55 shadow-sm transition-all"
+            >
+              <MonitorDown className="w-3.5 h-3.5 text-emerald-300" />
+              HLTV 实时采集
+            </button>
+          )}
+
           <button
             type="button"
-            onClick={onSyncHltv}
-            disabled={isSyncing}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#151e2e] hover:bg-[#1c283d] text-sky-300 border border-sky-500/35 transition-colors disabled:opacity-60 disabled:cursor-wait"
+            onClick={onSyncOpen}
+            disabled={isSyncingOpen}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#151e2e] hover:bg-[#1c283d] text-cyan-300 border border-cyan-500/40 transition-colors disabled:opacity-60 disabled:cursor-wait"
+            title="从 Valve VRS 官方仓库与 Liquipedia 同步最新 2026 战队阵容"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-            {isSyncing ? '同步中...' : '同步 HLTV 数据'}
+            <RefreshCw
+              className={`w-3.5 h-3.5 ${isSyncingOpen ? 'animate-spin' : ''}`}
+            />
+            {isSyncingOpen ? '同步阵容中...' : '同步最新阵容'}
           </button>
 
           <button
             type="button"
-            onClick={onOpenImportModal}
+            onClick={onOpenDataCenter}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#151e2e] hover:bg-[#1c283d] text-slate-200 border border-[#243248] transition-colors"
           >
-            <Upload className="w-3.5 h-3.5 text-slate-400" />
-            导入/编辑数据
+            <Globe className="w-3.5 h-3.5 text-sky-400" />
+            数据中心 / 导入
           </button>
 
           <button

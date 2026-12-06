@@ -15,14 +15,23 @@ import {
 } from '@shared/scoring';
 import type {
   DataSourceStatus,
+  ImportPlayersRequest,
   ImportPlayersResponse,
+  ImportTargetSplit,
+  OpenSyncResponse,
   PlayerOverride,
   PlayerRecord,
   SyncHltvResponse,
   Top20Weights,
   WeightPresetId,
 } from '@shared/types';
-import { fetchPlayers, importPlayersData, syncHltvData } from './services/api';
+import {
+  fetchPlayers,
+  importPlayersData,
+  resetPlayersSnapshot,
+  syncHltvData,
+  syncOpenData,
+} from './services/api';
 import { TopCommandBar } from './components/TopCommandBar';
 import { WeightTunerBar } from './components/WeightTunerBar';
 import { LeaderboardPanel } from './components/LeaderboardPanel';
@@ -31,7 +40,11 @@ import { RadarChartShowcase } from './components/RadarChartShowcase';
 import { CalculationVisualizer } from './components/CalculationVisualizer';
 import { HeadToHeadPanel } from './components/HeadToHeadPanel';
 import { WhatIfModal } from './components/WhatIfModal';
-import { SyncImportModal } from './components/SyncImportModal';
+import {
+  SyncImportModal,
+  type DataCenterTab,
+} from './components/SyncImportModal';
+import { HLTV_SPLIT_PRESETS, SPLIT_LABEL_MAP } from './utils/hltvPresets';
 
 interface StatusToast {
   kind: 'info' | 'success' | 'warning' | 'error';
@@ -40,6 +53,10 @@ interface StatusToast {
 }
 
 export default function App() {
+  const isDesktop = Boolean(
+    typeof window !== 'undefined' && window.hltvDesktop?.isDesktop,
+  );
+
   const [players, setPlayers] = useState<PlayerRecord[]>([]);
   const [dataSource, setDataSource] = useState<DataSourceStatus | null>(null);
   const [loading, setLoading] = useState(true);
@@ -58,13 +75,19 @@ export default function App() {
   const [comparePlayerId, setComparePlayerId] = useState<string | null>(null);
   const [showWeightTuner, setShowWeightTuner] = useState(true);
   const [isWhatIfOpen, setIsWhatIfOpen] = useState(false);
-  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
-
-  // Sync status & toast
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [lastSyncResult, setLastSyncResult] = useState<SyncHltvResponse | null>(
-    null,
+  const [isDataCenterOpen, setIsDataCenterOpen] = useState(false);
+  const [dataCenterTab, setDataCenterTab] = useState<DataCenterTab | undefined>(
+    undefined,
   );
+
+  // Live sync states & toast
+  const [isSyncingOpen, setIsSyncingOpen] = useState(false);
+  const [isSyncingHltv, setIsSyncingHltv] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
+  const [lastOpenSyncResult, setLastOpenSyncResult] =
+    useState<OpenSyncResponse | null>(null);
+  const [lastHltvSyncResult, setLastHltvSyncResult] =
+    useState<SyncHltvResponse | null>(null);
   const [toast, setToast] = useState<StatusToast | null>(null);
 
   const loadInitialPlayers = useCallback(async () => {
@@ -89,14 +112,38 @@ export default function App() {
     void loadInitialPlayers();
   }, [loadInitialPlayers]);
 
+  // Subscribe to Electron visible-window HLTV capture events
+  useEffect(() => {
+    const bridge = typeof window !== 'undefined' ? window.hltvDesktop : undefined;
+    if (!bridge?.onHltvCaptured) return;
+
+    const unsubscribe = bridge.onHltvCaptured((payload) => {
+      if (payload.players && payload.players.length > 0) {
+        setPlayers(payload.players);
+      }
+      if (payload.dataSource) {
+        setDataSource(payload.dataSource);
+      }
+      const splitLabel = SPLIT_LABEL_MAP[payload.split] ?? payload.split;
+      setToast({
+        kind: 'success',
+        title: `HLTV 实时采集成功 (${splitLabel} · ${payload.count} 人)`,
+        detail:
+          payload.message ||
+          `已从 HLTV 页面提取 ${payload.count} 条选手数据并实时重算 Top 20 榜单与雷达图。`,
+      });
+    });
+
+    return () => {
+      if (typeof unsubscribe === 'function') {
+        unsubscribe();
+      }
+    };
+  }, []);
+
   // Real-time local calculation (<16ms) via @shared/scoring
   const calcResult = useMemo(() => {
-    return calculateTop20(
-      players,
-      weights,
-      { minBigEventMaps },
-      overrides,
-    );
+    return calculateTop20(players, weights, { minBigEventMaps }, overrides);
   }, [players, weights, minBigEventMaps, overrides]);
 
   // Keep selected player valid as filters/data change
@@ -165,10 +212,7 @@ export default function App() {
   };
 
   const handleToggleCompare = (id: string) => {
-    if (id === selectedPlayerId) {
-      // If clicking compare on the primary player, ignore or clear compare
-      return;
-    }
+    if (id === selectedPlayerId) return;
     setComparePlayerId((prev) => (prev === id ? null : id));
   };
 
@@ -195,11 +239,75 @@ export default function App() {
     });
   };
 
+  const handleOpenDesktopCapture = async (opts?: {
+    split?: ImportTargetSplit;
+    url?: string;
+  }) => {
+    const bridge = window.hltvDesktop;
+    if (!bridge?.openHltvCapture) {
+      setDataCenterTab('capture');
+      setIsDataCenterOpen(true);
+      return;
+    }
+    const defaultPreset = HLTV_SPLIT_PRESETS[0];
+    try {
+      await bridge.openHltvCapture({
+        split: opts?.split ?? defaultPreset.split,
+        url: opts?.url ?? defaultPreset.url,
+      });
+    } catch (err) {
+      setToast({
+        kind: 'error',
+        title: '无法打开 HLTV 采集窗口',
+        detail: err instanceof Error ? err.message : '桌面端 IPC 调用失败',
+      });
+    }
+  };
+
+  const handleSyncOpen = async () => {
+    setIsSyncingOpen(true);
+    try {
+      const res = await syncOpenData();
+      setLastOpenSyncResult(res);
+      if (res.players && res.players.length > 0) {
+        setPlayers(res.players);
+      }
+      if (res.dataSource) {
+        setDataSource(res.dataSource);
+      }
+
+      const diffPreview =
+        res.changes.length > 0
+          ? ` 变更示例: ${res.changes
+              .slice(0, 3)
+              .map((c) => `${c.nickname} (${c.from} → ${c.to})`)
+              .join('、')}${res.changes.length > 3 ? ' 等' : ''}。`
+          : ' 所有主力阵容均已是最新状态。';
+
+      setToast({
+        kind: res.status === 'error' ? 'error' : 'success',
+        title:
+          res.status === 'error'
+            ? 'Valve VRS 阵容同步失败'
+            : `Valve VRS 实时阵容同步完成 (${res.rostersUpdated} 项阵容变动)`,
+        detail: `${res.message}${diffPreview}`,
+      });
+    } catch (err) {
+      setToast({
+        kind: 'error',
+        title: 'Valve VRS 同步请求失败',
+        detail: err instanceof Error ? err.message : '网络请求异常',
+      });
+    } finally {
+      setIsSyncingOpen(false);
+    }
+  };
+
   const handleSyncHltv = async () => {
-    setIsSyncing(true);
+    setIsSyncingHltv(true);
     try {
       const res = await syncHltvData();
-      setLastSyncResult(res);
+      setLastHltvSyncResult(res);
       if (res.players && res.players.length > 0) {
         setPlayers(res.players);
       }
@@ -210,47 +318,69 @@ export default function App() {
       if (res.status === 'synced') {
         setToast({
           kind: 'success',
-          title: 'HLTV 实时数据同步成功',
+          title: 'HLTV 实时直连同步成功',
           detail: res.message,
         });
       } else if (res.status === 'cloudflare_protected') {
         setToast({
           kind: 'warning',
           title: `HLTV 触发 Cloudflare 防护 (HTTP ${res.httpStatus ?? 403})`,
-          detail: `${res.message} 如需导入最新统计，可点击「导入/编辑数据」粘贴 HTML/JSON/CSV。`,
+          detail: `${res.message} 建议使用桌面端实时采集窗口、Valve VRS 自动同步或浏览器一键书签脚本。`,
         });
       } else {
         setToast({
           kind: 'error',
-          title: 'HLTV 同步未完成',
+          title: 'HLTV 探测未完成',
           detail: res.message,
         });
       }
     } catch (err) {
       setToast({
         kind: 'error',
-        title: '同步请求失败',
+        title: 'HLTV 探测请求失败',
         detail: err instanceof Error ? err.message : '网络请求异常',
       });
     } finally {
-      setIsSyncing(false);
+      setIsSyncingHltv(false);
     }
   };
 
-  const handleImportPlayers = async (req: {
-    format: 'auto' | 'json' | 'csv' | 'html';
-    mode: 'merge' | 'replace';
-    payload: string;
-  }): Promise<ImportPlayersResponse> => {
+  const handleImportPlayers = async (
+    req: ImportPlayersRequest,
+  ): Promise<ImportPlayersResponse> => {
     const res = await importPlayersData(req);
     setPlayers(res.players);
     setDataSource(res.dataSource);
     setToast({
       kind: 'success',
-      title: '自定义数据导入成功',
+      title: `自定义数据导入成功 (${SPLIT_LABEL_MAP[res.targetSplit] ?? res.targetSplit})`,
       detail: `${res.message}，Top 20 排名与雷达图已实时更新。`,
     });
     return res;
+  };
+
+  const handleResetSnapshot = async () => {
+    setIsResetting(true);
+    try {
+      const res = await resetPlayersSnapshot();
+      setPlayers(res.players);
+      setDataSource(res.dataSource);
+      setOverrides({});
+      setLastOpenSyncResult(null);
+      setToast({
+        kind: 'info',
+        title: '已恢复 2026 官方基线快照',
+        detail: `已重新加载 ${res.players.length} 名选手基线数据并清除本地持久化覆盖。`,
+      });
+    } catch (err) {
+      setToast({
+        kind: 'error',
+        title: '恢复快照失败',
+        detail: err instanceof Error ? err.message : '请求异常',
+      });
+    } finally {
+      setIsResetting(false);
+    }
   };
 
   const overrideCount = Object.keys(overrides).length;
@@ -262,11 +392,16 @@ export default function App() {
         dataSource={dataSource}
         playerCount={players.length}
         eligibleCount={calcResult.rankedPlayers.length}
-        isSyncing={isSyncing}
+        isDesktop={isDesktop}
+        isSyncingOpen={isSyncingOpen}
         showWeightTuner={showWeightTuner}
         overrideCount={overrideCount}
-        onSyncHltv={() => void handleSyncHltv()}
-        onOpenImportModal={() => setIsImportModalOpen(true)}
+        onSyncOpen={() => void handleSyncOpen()}
+        onOpenDesktopCapture={() => void handleOpenDesktopCapture()}
+        onOpenDataCenter={() => {
+          setDataCenterTab(isDesktop ? 'capture' : 'open_sync');
+          setIsDataCenterOpen(true);
+        }}
         onToggleWeightTuner={() => setShowWeightTuner((v) => !v)}
         onOpenWhatIf={() => setIsWhatIfOpen(true)}
       />
@@ -333,7 +468,7 @@ export default function App() {
           <div className="h-[65vh] flex flex-col items-center justify-center gap-3 text-slate-400">
             <Loader2 className="w-8 h-8 text-sky-400 animate-spin" />
             <div className="text-sm font-semibold text-slate-200">
-              正在加载 HLTV 选手数据集并初始化 Top 20 评分引擎...
+              正在加载 2026 HLTV 选手数据集并初始化 Top 20 评分引擎...
             </div>
           </div>
         ) : loadError ? (
@@ -440,14 +575,23 @@ export default function App() {
         />
       )}
 
-      {/* HLTV Sync & Data Import Modal */}
+      {/* 4-Tab Live Data Center Modal */}
       <SyncImportModal
-        isOpen={isImportModalOpen}
-        isSyncing={isSyncing}
-        lastSyncResult={lastSyncResult}
+        isOpen={isDataCenterOpen}
+        initialTab={dataCenterTab}
+        isDesktop={isDesktop}
+        dataSource={dataSource}
+        isSyncingOpen={isSyncingOpen}
+        isSyncingHltv={isSyncingHltv}
+        isResetting={isResetting}
+        lastOpenSyncResult={lastOpenSyncResult}
+        lastHltvSyncResult={lastHltvSyncResult}
+        onOpenDesktopCapture={handleOpenDesktopCapture}
+        onSyncOpen={handleSyncOpen}
         onSyncHltv={handleSyncHltv}
         onImport={handleImportPlayers}
-        onClose={() => setIsImportModalOpen(false)}
+        onResetSnapshot={handleResetSnapshot}
+        onClose={() => setIsDataCenterOpen(false)}
       />
     </div>
   );

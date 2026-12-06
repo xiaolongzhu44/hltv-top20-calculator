@@ -42,6 +42,7 @@ export const {
   DEFAULT_CLIENT_DIST_DIR,
   resolveSnapshotPath,
   resolveClientDistDir,
+  resolveWritableDataPath,
 } = serverModule;
 
 export default serverModule;
