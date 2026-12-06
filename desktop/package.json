@@ -1,0 +1,62 @@
+{
+  "name": "hltv-top20-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HLTV Top 20 实时计算引擎 — Windows Desktop App",
+  "author": "xiaolongzhu44",
+  "main": "main.cjs",
+  "scripts": {
+    "generate:icon": "node scripts/generate-icon.mjs",
+    "stage": "node scripts/stage-app.mjs",
+    "start": "electron .",
+    "dist:win": "node scripts/generate-icon.mjs && node scripts/stage-app.mjs && electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.xiaolongzhu44.hltvtop20calculator",
+    "productName": "HLTV Top 20 Calculator",
+    "asar": true,
+    "directories": {
+      "output": "../release",
+      "buildResources": "assets"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "assets/icon.png",
+      "assets/icon.ico",
+      "dist/server/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../client/dist",
+        "to": "client-dist",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "../data/players-snapshot.json",
+        "to": "data/players-snapshot.json"
+      }
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "HLTV-Top20-Calculator-${version}.exe"
+    }
+  }
+}

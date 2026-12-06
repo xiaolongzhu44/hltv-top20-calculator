@@ -1,0 +1,442 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import cors from 'cors';
+import express, {
+  type Express,
+  type NextFunction,
+  type Request,
+  type Response,
+} from 'express';
+import { calculateTop20 } from '../../shared/scoring';
+import type {
+  CalculationFilters,
+  ImportPlayersRequest,
+  PlayerOverride,
+  PlayerRecord,
+  SyncHltvResponse,
+  Top20Weights,
+} from '../../shared/types';
+import { PlayerDataStore } from './dataStore';
+import {
+  detectFormat,
+  parseCsvPlayers,
+  parseHltvStatsHtml,
+  parseJsonPlayers,
+} from './hltvParser';
+
+const ALLOWED_PHOTO_HOSTS = new Set([
+  'img-cdn.hltv.org',
+  'static.hltv.org',
+  'liquipedia.net',
+]);
+
+const HLTV_STATS_URL = 'https://www.hltv.org/stats/players';
+
+function getCurrentDir(): string {
+  if (typeof __dirname === 'string' && __dirname.length > 0) {
+    return __dirname;
+  }
+  try {
+    if (typeof import.meta !== 'undefined' && import.meta.url) {
+      return path.dirname(fileURLToPath(import.meta.url));
+    }
+  } catch {
+    // Fallback below
+  }
+  return process.cwd();
+}
+
+export const DEFAULT_CLIENT_DIST_DIR = path.resolve(
+  getCurrentDir(),
+  '../../client/dist',
+);
+
+export interface CreateAppOptions {
+  store?: PlayerDataStore;
+  clientDistDir?: string;
+  dataFilePath?: string;
+}
+
+export function resolveClientDistDir(clientDistDir?: string): string | null {
+  const explicit =
+    clientDistDir !== undefined
+      ? clientDistDir
+      : process.env.CLIENT_DIST_DIR;
+
+  if (explicit !== undefined) {
+    const trimmed = explicit.trim();
+    if (!trimmed) return null;
+    const resolved = path.resolve(trimmed);
+    return fs.existsSync(path.join(resolved, 'index.html')) ? resolved : null;
+  }
+
+  const candidates = [
+    DEFAULT_CLIENT_DIST_DIR,
+    path.resolve(process.cwd(), 'client/dist'),
+    path.resolve(process.cwd(), '../client/dist'),
+  ];
+
+  for (const candidate of candidates) {
+    if (fs.existsSync(path.join(candidate, 'index.html'))) {
+      return candidate;
+    }
+  }
+
+  return null;
+}
+
+function isCloudflareBlocked(
+  status: number,
+  body: string,
+  headers: Headers,
+): boolean {
+  if (status === 403 || status === 429 || status === 503) return true;
+  if (headers.get('cf-mitigated') === 'challenge') return true;
+  const lower = body.slice(0, 4000).toLowerCase();
+  return (
+    lower.includes('just a moment') ||
+    lower.includes('challenge-platform') ||
+    lower.includes('cf-browser-verification') ||
+    lower.includes('attention required! | cloudflare')
+  );
+}
+
+export function createApp(
+  storeOrOptions?: PlayerDataStore | CreateAppOptions,
+): Express {
+  const isStoreInstance = storeOrOptions instanceof PlayerDataStore;
+  const options: CreateAppOptions = isStoreInstance
+    ? { store: storeOrOptions }
+    : (storeOrOptions ?? {});
+
+  const store =
+    options.store ?? new PlayerDataStore(options.dataFilePath);
+  const resolvedClientDistDir = resolveClientDistDir(options.clientDistDir);
+
+  const app = express();
+
+  app.use(cors());
+  app.use(express.json({ limit: '5mb' }));
+  app.use(
+    express.text({
+      limit: '5mb',
+      type: ['text/plain', 'text/csv', 'text/html'],
+    }),
+  );
+
+  app.get('/api/health', (_req: Request, res: Response) => {
+    const players = store.getPlayers();
+    res.json({
+      ok: true,
+      status: 'ok',
+      timestamp: new Date().toISOString(),
+      playerCount: players.length,
+      clientDistServing: Boolean(resolvedClientDistDir),
+      dataSource: store.getDataSource(),
+    });
+  });
+
+  app.get('/api/players', (_req: Request, res: Response) => {
+    const players = store.getPlayers();
+    res.json({
+      players,
+      dataSource: store.getDataSource(),
+    });
+  });
+
+  app.post('/api/players/reset', (_req: Request, res: Response) => {
+    const players = store.resetToSnapshot();
+    res.json({
+      ok: true,
+      message: `已重置为已验证的官方快照（共 ${players.length} 名选手）。`,
+      players,
+      dataSource: store.getDataSource(),
+    });
+  });
+
+  app.post('/api/calculate', (req: Request, res: Response) => {
+    try {
+      const body = (req.body ?? {}) as {
+        weights?: Partial<Top20Weights>;
+        filters?: CalculationFilters;
+        overrides?: Record<string, PlayerOverride>;
+        players?: PlayerRecord[];
+      };
+
+      const sourcePlayers =
+        Array.isArray(body.players) && body.players.length > 0
+          ? body.players
+          : store.getPlayers();
+
+      const result = calculateTop20(
+        sourcePlayers,
+        body.weights,
+        body.filters,
+        body.overrides,
+      );
+
+      res.json({
+        ...result,
+        dataSource: store.getDataSource(),
+      });
+    } catch (err) {
+      res.status(400).json({
+        ok: false,
+        error: err instanceof Error ? err.message : '计算失败',
+      });
+    }
+  });
+
+  app.post('/api/sync/hltv', async (_req: Request, res: Response) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
+
+    try {
+      const response = await fetch(HLTV_STATS_URL, {
+        method: 'GET',
+        signal: controller.signal,
+        headers: {
+          'User-Agent':
+            'HLTV-Top20-Calculator/1.0 (+https://localhost; educational analytics research)',
+          Accept:
+            'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          'Accept-Language': 'en-US,en;q=0.9',
+        },
+      });
+
+      const html = await response.text();
+
+      if (isCloudflareBlocked(response.status, html, response.headers)) {
+        const message = `HLTV 官网当前启用了 Cloudflare 防护（HTTP ${response.status}），无法直接自动抓取。已保留已验证的 2025-2026 官方快照数据；您可在浏览器打开 HLTV Stats 页面复制表格 HTML、CSV 或 JSON，通过「导入/编辑数据」实时更新。`;
+        store.recordSyncStatus('cloudflare_protected', false, message);
+
+        const payload: SyncHltvResponse = {
+          ok: false,
+          status: 'cloudflare_protected',
+          httpStatus: response.status,
+          message,
+          dataSource: store.getDataSource(),
+          players: store.getPlayers(),
+        };
+        res.json(payload);
+        return;
+      }
+
+      if (!response.ok) {
+        const message = `HLTV 返回异常状态码 HTTP ${response.status}，已保持当前数据不变。`;
+        store.recordSyncStatus('error', false, message);
+
+        const payload: SyncHltvResponse = {
+          ok: false,
+          status: 'error',
+          httpStatus: response.status,
+          message,
+          dataSource: store.getDataSource(),
+          players: store.getPlayers(),
+        };
+        res.json(payload);
+        return;
+      }
+
+      const parsed = parseHltvStatsHtml(html, store.getPlayers(), 'hltv_live');
+      if (parsed.length === 0) {
+        const message =
+          'HLTV 返回页面未包含可解析的选手统计表格（可能触发了站点校验或结构变更），已保留已验证快照数据。';
+        store.recordSyncStatus('cloudflare_protected', false, message);
+
+        const payload: SyncHltvResponse = {
+          ok: false,
+          status: 'cloudflare_protected',
+          httpStatus: response.status,
+          message,
+          dataSource: store.getDataSource(),
+          players: store.getPlayers(),
+        };
+        res.json(payload);
+        return;
+      }
+
+      const message = `已成功从 HLTV 实时同步 ${parsed.length} 名选手的最新基础数据并合并至计算池。`;
+      store.applyLiveSyncSuccess(parsed, message);
+
+      const payload: SyncHltvResponse = {
+        ok: true,
+        status: 'synced',
+        httpStatus: response.status,
+        syncedCount: parsed.length,
+        message,
+        dataSource: store.getDataSource(),
+        players: store.getPlayers(),
+      };
+      res.json(payload);
+    } catch (err) {
+      const isTimeout = err instanceof Error && err.name === 'AbortError';
+      const detail = isTimeout
+        ? '请求超时（6 秒）'
+        : err instanceof Error
+          ? err.message
+          : '网络错误';
+      const message = `连接 HLTV 失败（${detail}），已保留已验证的官方快照数据。`;
+      store.recordSyncStatus('error', false, message);
+
+      const payload: SyncHltvResponse = {
+        ok: false,
+        status: 'error',
+        message,
+        dataSource: store.getDataSource(),
+        players: store.getPlayers(),
+      };
+      res.json(payload);
+    } finally {
+      clearTimeout(timer);
+    }
+  });
+
+  app.post('/api/import', (req: Request, res: Response) => {
+    try {
+      let body: ImportPlayersRequest;
+      if (typeof req.body === 'string') {
+        body = { format: 'auto', mode: 'merge', payload: req.body };
+      } else {
+        body = (req.body ?? {}) as ImportPlayersRequest;
+      }
+
+      if (
+        body.payload === undefined ||
+        body.payload === null ||
+        (typeof body.payload === 'string' && body.payload.trim().length === 0)
+      ) {
+        res.status(400).json({
+          ok: false,
+          message: '请提供 JSON、CSV 或 HLTV 表格 HTML 数据。',
+        });
+        return;
+      }
+
+      const mode = body.mode === 'replace' ? 'replace' : 'merge';
+      const formatDetected = detectFormat(body.payload, body.format);
+      const existing = store.getPlayers();
+
+      let imported: PlayerRecord[] = [];
+      if (formatDetected === 'json') {
+        imported = parseJsonPlayers(body.payload, existing);
+      } else if (formatDetected === 'html') {
+        imported = parseHltvStatsHtml(String(body.payload), existing, 'imported');
+      } else {
+        imported = parseCsvPlayers(String(body.payload), existing);
+      }
+
+      if (imported.length === 0) {
+        res.status(400).json({
+          ok: false,
+          formatDetected,
+          message: `未能从 ${formatDetected.toUpperCase()} 内容中解析出有效选手数据，请检查字段格式（至少需包含 nickname 与 rating21/rating）。`,
+        });
+        return;
+      }
+
+      const modeText = mode === 'replace' ? '替换' : '合并';
+      const message = `已成功解析 ${imported.length} 名选手（${formatDetected.toUpperCase()}）并${modeText}到计算池。`;
+      const updatedPlayers = store.applyImport(imported, mode, message);
+
+      res.json({
+        ok: true,
+        importedCount: imported.length,
+        totalPlayers: updatedPlayers.length,
+        formatDetected,
+        mode,
+        message,
+        dataSource: store.getDataSource(),
+        players: updatedPlayers,
+      });
+    } catch (err) {
+      res.status(400).json({
+        ok: false,
+        message: `导入解析失败：${err instanceof Error ? err.message : '格式错误'}`,
+      });
+    }
+  });
+
+  app.get('/api/photo-proxy', async (req: Request, res: Response) => {
+    const rawUrl = typeof req.query.url === 'string' ? req.query.url.trim() : '';
+    if (!rawUrl) {
+      res.status(404).end();
+      return;
+    }
+
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(rawUrl);
+    } catch {
+      res.status(404).end();
+      return;
+    }
+
+    if (
+      (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') ||
+      !ALLOWED_PHOTO_HOSTS.has(parsedUrl.hostname.toLowerCase())
+    ) {
+      res.status(404).end();
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+
+    try {
+      const upstream = await fetch(parsedUrl.toString(), {
+        method: 'GET',
+        signal: controller.signal,
+        headers: {
+          'User-Agent': 'HLTV-Top20-Calculator/1.0 (+https://localhost)',
+          Accept: 'image/avif,image/webp,image/png,image/jpeg,image/*,*/*;q=0.8',
+        },
+      });
+
+      const contentType = upstream.headers.get('content-type') ?? '';
+      if (!upstream.ok || !contentType.toLowerCase().startsWith('image/')) {
+        res.status(404).end();
+        return;
+      }
+
+      const buffer = Buffer.from(await upstream.arrayBuffer());
+      if (buffer.length === 0) {
+        res.status(404).end();
+        return;
+      }
+
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      res.send(buffer);
+    } catch {
+      res.status(404).end();
+    } finally {
+      clearTimeout(timer);
+    }
+  });
+
+  // Never fall through unknown /api/* routes to SPA index.html
+  app.use('/api', (_req: Request, res: Response) => {
+    res.status(404).json({ ok: false, error: 'API route not found' });
+  });
+
+  // Static frontend serving + SPA fallback for production / packaged desktop mode
+  if (resolvedClientDistDir) {
+    const indexHtmlPath = path.join(resolvedClientDistDir, 'index.html');
+    app.use(
+      express.static(resolvedClientDistDir, {
+        index: 'index.html',
+      }),
+    );
+    app.get('*', (req: Request, res: Response, next: NextFunction) => {
+      if (req.path.startsWith('/api')) {
+        next();
+        return;
+      }
+      res.sendFile(indexHtmlPath);
+    });
+  }
+
+  return app;
+}

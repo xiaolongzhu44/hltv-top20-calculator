@@ -1,0 +1,67 @@
+import type {
+  CalculationFilters,
+  CalculationResponse,
+  DataSourceStatus,
+  ImportPlayersRequest,
+  ImportPlayersResponse,
+  PlayerOverride,
+  PlayerRecord,
+  SyncHltvResponse,
+  Top20Weights,
+} from '@shared/types';
+
+export interface PlayersApiResponse {
+  players: PlayerRecord[];
+  dataSource: DataSourceStatus;
+}
+
+async function handleJson<T>(res: Response): Promise<T> {
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg =
+      typeof (data as { message?: unknown }).message === 'string'
+        ? (data as { message: string }).message
+        : typeof (data as { error?: unknown }).error === 'string'
+          ? (data as { error: string }).error
+          : `请求失败 (HTTP ${res.status})`;
+    throw new Error(msg);
+  }
+  return data as T;
+}
+
+export async function fetchPlayers(): Promise<PlayersApiResponse> {
+  const res = await fetch('/api/players');
+  return handleJson<PlayersApiResponse>(res);
+}
+
+export async function syncHltvData(): Promise<SyncHltvResponse> {
+  const res = await fetch('/api/sync/hltv', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+  });
+  return handleJson<SyncHltvResponse>(res);
+}
+
+export async function importPlayersData(
+  req: ImportPlayersRequest,
+): Promise<ImportPlayersResponse> {
+  const res = await fetch('/api/import', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  });
+  return handleJson<ImportPlayersResponse>(res);
+}
+
+export async function calculateOnServer(body: {
+  weights?: Partial<Top20Weights>;
+  filters?: CalculationFilters;
+  overrides?: Record<string, PlayerOverride>;
+}): Promise<CalculationResponse> {
+  const res = await fetch('/api/calculate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return handleJson<CalculationResponse>(res);
+}

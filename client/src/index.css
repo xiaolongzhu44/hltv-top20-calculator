@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: #0b1120;
+    color: #f1f5f9;
+  }
+
+  body {
+    background-color: #0b1120;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(45, 127, 249, 0.14), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 90% 10%, rgba(56, 189, 248, 0.08), transparent 55%),
+      linear-gradient(to bottom, #0b1120 0%, #090e1a 100%);
+    min-height: 100vh;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom sleek esports scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #0b1120;
+}
+::-webkit-scrollbar-thumb {
+  background: #243248;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #334866;
+}
+
+/* Custom range slider for Weight Tuner & What-If Simulator */
+input[type='range'].tactical-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: #1b263b;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].tactical-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: #38bdf8;
+  border: 2px solid #0b1120;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+input[type='range'].tactical-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  background: #7dd3fc;
+}
+
+input[type='range'].tactical-slider.slider-gold::-webkit-slider-thumb {
+  background: #f59e0b;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+}
+
+/* Subtle tactical grid pattern */
+.bg-tactical-grid {
+  background-image:
+    linear-gradient(to right, rgba(36, 50, 72, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(36, 50, 72, 0.22) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Smooth SVG polygon transition for radar chart */
+.radar-polygon {
+  transition: all 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.radar-point {
+  transition: cx 280ms cubic-bezier(0.22, 1, 0.36, 1), cy 280ms cubic-bezier(0.22, 1, 0.36, 1), r 140ms ease;
+}
