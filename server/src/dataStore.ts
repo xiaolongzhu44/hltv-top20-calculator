@@ -73,7 +73,10 @@ const MODE_LABELS: Record<DataSourceMode, string> = {
   custom_import: '自定义导入',
 };
 
+export const SNAPSHOT_VERSION = '2026-12-13-r30';
+
 interface PersistedOverrideFile {
+  baseSnapshotVersion?: string;
   savedAt: string;
   dataSource: Partial<DataSourceStatus>;
   players: PlayerRecord[];
@@ -82,6 +85,7 @@ interface PersistedOverrideFile {
 export class PlayerDataStore {
   private snapshotPath: string;
   private writableDataPath: string | null;
+  private currentSnapshotVersion: string = SNAPSHOT_VERSION;
   private snapshotPlayers: PlayerRecord[] = [];
   private currentPlayers: PlayerRecord[] = [];
   private dataSource: DataSourceStatus;
@@ -96,7 +100,7 @@ export class PlayerDataStore {
       playerCount: 0,
       hltvReachable: null,
       lastSyncStatus: 'idle',
-      snapshotVersion: '2026-12-baseline',
+      snapshotVersion: SNAPSHOT_VERSION,
     };
     this.loadSnapshot(true);
   }
@@ -115,8 +119,13 @@ export class PlayerDataStore {
       const dir = path.dirname(this.writableDataPath);
       fs.mkdirSync(dir, { recursive: true });
       const payload: PersistedOverrideFile = {
+        baseSnapshotVersion: this.currentSnapshotVersion,
         savedAt: new Date().toISOString(),
-        dataSource: { ...this.dataSource, playerCount: this.currentPlayers.length },
+        dataSource: {
+          ...this.dataSource,
+          snapshotVersion: this.currentSnapshotVersion,
+          playerCount: this.currentPlayers.length,
+        },
         players: this.currentPlayers,
       };
       const tmpPath = `${this.writableDataPath}.tmp`;
@@ -145,12 +154,28 @@ export class PlayerDataStore {
     try {
       const raw = fs.readFileSync(this.writableDataPath, 'utf-8');
       const parsed = JSON.parse(raw) as PersistedOverrideFile | PlayerRecord[];
+
+      // Only load persisted overrides whose baseSnapshotVersion matches the
+      // current built-in snapshot version; discard stale overrides from older
+      // app releases (e.g. v1.1.0) so upgraded MVPs/rosters/Rating 3.0 take effect.
+      const savedVersion = !Array.isArray(parsed)
+        ? (parsed?.baseSnapshotVersion ?? parsed?.dataSource?.snapshotVersion)
+        : undefined;
+
+      if (!savedVersion || savedVersion !== this.currentSnapshotVersion) {
+        this.clearWritableData();
+        return false;
+      }
+
       const players = Array.isArray(parsed)
         ? parsed
         : Array.isArray(parsed?.players)
           ? parsed.players
           : [];
-      if (players.length === 0) return false;
+      if (players.length === 0) {
+        this.clearWritableData();
+        return false;
+      }
 
       this.currentPlayers = players.map((p) => ({ ...p }));
       if (!Array.isArray(parsed) && parsed.dataSource) {
@@ -160,6 +185,7 @@ export class PlayerDataStore {
           ...parsed.dataSource,
           mode,
           label: parsed.dataSource.label ?? MODE_LABELS[mode] ?? MODE_LABELS.custom_import,
+          snapshotVersion: this.currentSnapshotVersion,
           playerCount: this.currentPlayers.length,
         };
       } else {
@@ -167,11 +193,13 @@ export class PlayerDataStore {
           ...this.dataSource,
           mode: 'custom_import',
           label: MODE_LABELS.custom_import,
+          snapshotVersion: this.currentSnapshotVersion,
           playerCount: this.currentPlayers.length,
         };
       }
       return true;
     } catch {
+      this.clearWritableData();
       return false;
     }
   }
@@ -207,7 +235,11 @@ export class PlayerDataStore {
     const version =
       !Array.isArray(parsed) && typeof parsed?.version === 'string'
         ? parsed.version
-        : '2026-12-baseline';
+        : !Array.isArray(parsed) &&
+            typeof (parsed as { snapshotVersion?: string })?.snapshotVersion === 'string'
+          ? (parsed as { snapshotVersion?: string }).snapshotVersion!
+          : SNAPSHOT_VERSION;
+    this.currentSnapshotVersion = version;
     const updatedAt =
       !Array.isArray(parsed) && typeof parsed?.updatedAt === 'string'
         ? parsed.updatedAt

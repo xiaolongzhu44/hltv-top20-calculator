@@ -27,6 +27,12 @@ export interface OpenSyncResult {
 const VRS_CONTENTS_API_2026 =
   'https://api.github.com/repos/ValveSoftware/counter-strike_regional_standings/contents/live/2026';
 
+const VRS_TREE_WEB_2026 =
+  'https://github.com/ValveSoftware/counter-strike_regional_standings/tree/main/live/2026';
+
+const VRS_RAW_BASE_2026 =
+  'https://raw.githubusercontent.com/ValveSoftware/counter-strike_regional_standings/main/live/2026';
+
 const LIQUIPEDIA_API_URL = 'https://liquipedia.net/counterstrike/api.php';
 
 const POLITE_USER_AGENT =
@@ -212,7 +218,7 @@ async function fetchTextWithTimeout(url: string, timeoutMs: number): Promise<str
       signal: controller.signal,
       headers: {
         'User-Agent': POLITE_USER_AGENT,
-        Accept: 'text/plain, text/markdown, */*',
+        Accept: 'text/html, text/plain, text/markdown, */*',
       },
     });
     if (!res.ok) {
@@ -229,27 +235,56 @@ interface GitHubContentItem {
   download_url?: string;
 }
 
+export function extractLatestVrsFilenameFromHtml(html: string): string | null {
+  const matches = html.match(/standings_global_\d{4}_\d{2}_\d{2}\.md/gi);
+  if (!matches || matches.length === 0) return null;
+  const uniqueSorted = Array.from(
+    new Set(matches.map((m) => m.toLowerCase())),
+  ).sort((a, b) => b.localeCompare(a));
+  return uniqueSorted[0] ?? null;
+}
+
 export async function fetchLatestValveVrs(): Promise<{
   fileName: string;
   markdown: string;
 }> {
-  const files = await fetchJsonWithTimeout<GitHubContentItem[]>(
-    VRS_CONTENTS_API_2026,
-    7000,
-  );
+  let apiError: unknown = null;
 
-  const globalFiles = files
-    .filter((f) => /^standings_global_.*\.md$/i.test(f.name) && Boolean(f.download_url))
-    .sort((a, b) => b.name.localeCompare(a.name));
+  // Primary: GitHub Contents API
+  try {
+    const files = await fetchJsonWithTimeout<GitHubContentItem[]>(
+      VRS_CONTENTS_API_2026,
+      6000,
+    );
 
-  const latest = globalFiles[0];
-  if (!latest?.download_url) {
-    throw new Error('未在 Valve VRS 仓库中找到 standings_global_*.md 文件');
+    const globalFiles = files
+      .filter((f) => /^standings_global_.*\.md$/i.test(f.name) && Boolean(f.download_url))
+      .sort((a, b) => b.name.localeCompare(a.name));
+
+    const latest = globalFiles[0];
+    if (latest?.download_url) {
+      const markdown = await fetchTextWithTimeout(latest.download_url, 7000);
+      return {
+        fileName: latest.name,
+        markdown,
+      };
+    }
+  } catch (err) {
+    apiError = err;
   }
 
-  const markdown = await fetchTextWithTimeout(latest.download_url, 7000);
+  // Rate-limit-proof fallback: public GitHub tree HTML + raw.githubusercontent.com
+  const treeHtml = await fetchTextWithTimeout(VRS_TREE_WEB_2026, 7000);
+  const latestFileName = extractLatestVrsFilenameFromHtml(treeHtml);
+  if (!latestFileName) {
+    const reason = apiError instanceof Error ? apiError.message : '未找到 standings_global_*.md';
+    throw new Error(`无法获取最新 Valve VRS 文件列表（${reason}）`);
+  }
+
+  const rawUrl = `${VRS_RAW_BASE_2026}/${latestFileName}`;
+  const markdown = await fetchTextWithTimeout(rawUrl, 7000);
   return {
-    fileName: latest.name,
+    fileName: latestFileName,
     markdown,
   };
 }

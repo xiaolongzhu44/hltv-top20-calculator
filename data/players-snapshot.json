@@ -13,7 +13,9 @@
     "photoUrl": "https://liquipedia.net/commons/images/2/2b/ZywOo_at_BLAST_Bounty_Winter_2026.jpg",
     "hltvProfileUrl": "https://www.hltv.org/player/11893/zywoo",
     "stats": {
+      "rating30": 1.36,
       "rating21": 1.36,
+      "roundSwing": 3.04,
       "dpr": 0.56,
       "kast": 77.8,
       "impact": 1.41,
@@ -21,38 +23,40 @@
       "kpr": 0.86,
       "kdRatio": 1.54,
       "headshotPct": 41.8,
-      "mapsPlayed": 162,
-      "bigEventMaps": 148,
+      "mapsPlayed": 168,
+      "bigEventMaps": 154,
       "bigEventRating": 1.36,
       "majorRating": 1.31,
-      "arenaPlayoffRating": 1.34,
+      "arenaPlayoffRating": 1.35,
       "vsTop5Rating": 1.29,
       "vsTop10Rating": 1.32,
       "vsTop20Rating": 1.35,
-      "mapsAbove100Pct": 86.4,
-      "mapsAbove115Pct": 70.2,
+      "mapsAbove100Pct": 86.6,
+      "mapsAbove115Pct": 70.4,
       "openingKillRating": 1.25,
-      "clutchesWon": 52
+      "clutchesWon": 54
     },
     "mvps": [
       { "event": "IEM Kraków 2026", "tier": "super_elite", "rating": 1.59 },
-      { "event": "ESL Pro League Season 24", "tier": "elite", "rating": 1.38 },
+      { "event": "PGL Cluj-Napoca 2026", "tier": "big_event", "rating": 1.38 },
       { "event": "IEM Rio 2026", "tier": "big_event", "rating": 1.34 },
-      { "event": "BLAST Open Spring 2026", "tier": "elite", "rating": 1.35 }
+      { "event": "BLAST Rivals 2026 Season 1", "tier": "elite", "rating": 1.35 },
+      { "event": "StarLadder StarSeries Fall 2026", "tier": "big_event", "rating": 1.50 },
+      { "event": "ESL Pro League Season 24", "tier": "elite", "rating": 1.39 }
     ],
     "evps": [
       { "event": "IEM Cologne Major 2026", "tier": "major", "rating": 1.31 },
-      { "event": "BLAST Rivals Fall 2026", "tier": "elite", "rating": 1.23 }
+      { "event": "BLAST Open Rotterdam 2026", "tier": "elite", "rating": 1.28 }
     ],
     "notableEvents": [
       { "event": "IEM Kraków 2026", "tier": "super_elite", "placement": "1st", "rating": 1.59, "maps": 13 },
-      { "event": "ESL Pro League Season 24", "tier": "elite", "placement": "1st", "rating": 1.38, "maps": 15 },
-      { "event": "IEM Rio 2026", "tier": "big_event", "placement": "1st", "rating": 1.34, "maps": 14 },
-      { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "3rd-4th", "rating": 1.31, "maps": 14 },
-      { "event": "PGL Major Singapore 2026", "tier": "major", "placement": "Playoffs", "rating": 1.32, "maps": 10 }
+      { "event": "PGL Cluj-Napoca 2026", "tier": "big_event", "placement": "1st", "rating": 1.38, "maps": 15 },
+      { "event": "StarLadder StarSeries Fall 2026", "tier": "big_event", "placement": "1st", "rating": 1.50, "maps": 14 },
+      { "event": "ESL Pro League Season 24", "tier": "elite", "placement": "1st", "rating": 1.39, "maps": 15 },
+      { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "3rd-4th", "rating": 1.31, "maps": 14 }
     ],
     "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
+    "updatedAt": "2026-12-13T00:00:00Z"
   },
   {
     "id": "donk",
@@ -68,7 +72,9 @@
     "photoUrl": "https://liquipedia.net/commons/images/a/a5/Donk_at_BLAST_Open_Spring_2026.jpg",
     "hltvProfileUrl": "https://www.hltv.org/player/21167/donk",
     "stats": {
+      "rating30": 1.39,
       "rating21": 1.39,
+      "roundSwing": 3.18,
       "dpr": 0.65,
       "kast": 76.5,
       "impact": 1.53,
@@ -76,38 +82,39 @@
       "kpr": 0.92,
       "kdRatio": 1.42,
       "headshotPct": 62.1,
-      "mapsPlayed": 156,
-      "bigEventMaps": 142,
+      "mapsPlayed": 160,
+      "bigEventMaps": 146,
       "bigEventRating": 1.38,
-      "majorRating": 1.30,
-      "arenaPlayoffRating": 1.32,
+      "majorRating": 1.31,
+      "arenaPlayoffRating": 1.33,
       "vsTop5Rating": 1.30,
       "vsTop10Rating": 1.34,
       "vsTop20Rating": 1.37,
-      "mapsAbove100Pct": 85.2,
-      "mapsAbove115Pct": 74.1,
+      "mapsAbove100Pct": 85.4,
+      "mapsAbove115Pct": 74.2,
       "openingKillRating": 1.37,
-      "clutchesWon": 39
+      "clutchesWon": 40
     },
     "mvps": [
-      { "event": "BLAST Open Fall 2026", "tier": "elite", "rating": 1.40 },
-      { "event": "Esports World Cup 2026", "tier": "elite", "rating": 1.42 }
+      { "event": "PGL Astana 2026", "tier": "big_event", "rating": 1.61 },
+      { "event": "Esports World Cup 2026", "tier": "elite", "rating": 1.50 },
+      { "event": "BLAST Open Porto 2026", "tier": "elite", "rating": 1.40 }
     ],
     "evps": [
       { "event": "IEM Cologne Major 2026", "tier": "major", "rating": 1.32 },
       { "event": "IEM Kraków 2026", "tier": "super_elite", "rating": 1.34 },
-      { "event": "BLAST Rivals Fall 2026", "tier": "elite", "rating": 1.31 },
-      { "event": "IEM Rio 2026", "tier": "big_event", "rating": 1.33 }
+      { "event": "BLAST Rivals 2026 Season 2", "tier": "elite", "rating": 1.31 },
+      { "event": "PGL Major Singapore 2026", "tier": "major", "rating": 1.30 }
     ],
     "notableEvents": [
-      { "event": "Esports World Cup 2026", "tier": "elite", "placement": "1st", "rating": 1.42, "maps": 12 },
-      { "event": "BLAST Open Fall 2026", "tier": "elite", "placement": "1st", "rating": 1.40, "maps": 13 },
-      { "event": "BLAST Rivals Fall 2026", "tier": "elite", "placement": "2nd", "rating": 1.31, "maps": 12 },
-      { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "3rd-4th", "rating": 1.32, "maps": 14 },
-      { "event": "PGL Major Singapore 2026", "tier": "major", "placement": "Playoffs", "rating": 1.35, "maps": 10 }
+      { "event": "PGL Astana 2026", "tier": "big_event", "placement": "1st", "rating": 1.61, "maps": 14 },
+      { "event": "Esports World Cup 2026", "tier": "elite", "placement": "1st", "rating": 1.50, "maps": 17 },
+      { "event": "BLAST Open Porto 2026", "tier": "elite", "placement": "1st", "rating": 1.40, "maps": 13 },
+      { "event": "BLAST Rivals 2026 Season 2", "tier": "elite", "placement": "2nd", "rating": 1.31, "maps": 12 },
+      { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "3rd-4th", "rating": 1.32, "maps": 14 }
     ],
     "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
+    "updatedAt": "2026-12-13T00:00:00Z"
   },
   {
     "id": "m0nesy",
@@ -123,7 +130,9 @@
     "photoUrl": "https://liquipedia.net/commons/images/8/81/M0NESY_at_BLAST_Bounty_Winter_2026.jpg",
     "hltvProfileUrl": "https://www.hltv.org/player/19230/m0nesy",
     "stats": {
+      "rating30": 1.27,
       "rating21": 1.27,
+      "roundSwing": 2.48,
       "dpr": 0.58,
       "kast": 75.4,
       "impact": 1.34,
@@ -131,8 +140,8 @@
       "kpr": 0.83,
       "kdRatio": 1.43,
       "headshotPct": 35.1,
-      "mapsPlayed": 152,
-      "bigEventMaps": 138,
+      "mapsPlayed": 154,
+      "bigEventMaps": 140,
       "bigEventRating": 1.27,
       "majorRating": 1.33,
       "arenaPlayoffRating": 1.28,
@@ -145,22 +154,22 @@
       "clutchesWon": 48
     },
     "mvps": [
-      { "event": "IEM Cologne Major 2026", "tier": "major", "rating": 1.33 },
-      { "event": "BLAST Bounty Winter 2026", "tier": "elite", "rating": 1.32 }
+      { "event": "IEM Cologne Major 2026", "tier": "major", "rating": 1.33 }
     ],
     "evps": [
+      { "event": "BLAST Bounty Winter 2026", "tier": "elite", "rating": 1.26 },
       { "event": "IEM Kraków 2026", "tier": "super_elite", "rating": 1.25 },
-      { "event": "BLAST Open Spring 2026", "tier": "elite", "rating": 1.24 },
+      { "event": "BLAST Open Rotterdam 2026", "tier": "elite", "rating": 1.24 },
       { "event": "Esports World Cup 2026", "tier": "elite", "rating": 1.22 }
     ],
     "notableEvents": [
       { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "1st", "rating": 1.33, "maps": 17 },
-      { "event": "BLAST Bounty Winter 2026", "tier": "elite", "placement": "1st", "rating": 1.32, "maps": 11 },
+      { "event": "BLAST Bounty Winter 2026", "tier": "elite", "placement": "2nd", "rating": 1.26, "maps": 11 },
       { "event": "IEM Kraków 2026", "tier": "super_elite", "placement": "3rd-4th", "rating": 1.25, "maps": 13 },
-      { "event": "PGL Major Singapore 2026", "tier": "major", "placement": "Playoffs", "rating": 1.26, "maps": 10 }
+      { "event": "PGL Major Singapore 2026", "tier": "major", "placement": "5th-8th", "rating": 1.24, "maps": 12 }
     ],
     "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
+    "updatedAt": "2026-12-13T00:00:00Z"
   },
   {
     "id": "ropz",
@@ -176,7 +185,9 @@
     "photoUrl": "https://liquipedia.net/commons/images/f/f4/Ropz_at_BLAST_Open_Spring_2026.jpg",
     "hltvProfileUrl": "https://www.hltv.org/player/11816/ropz",
     "stats": {
+      "rating30": 1.22,
       "rating21": 1.22,
+      "roundSwing": 1.92,
       "dpr": 0.58,
       "kast": 77.1,
       "impact": 1.20,
@@ -184,8 +195,8 @@
       "kpr": 0.78,
       "kdRatio": 1.34,
       "headshotPct": 55.1,
-      "mapsPlayed": 162,
-      "bigEventMaps": 148,
+      "mapsPlayed": 168,
+      "bigEventMaps": 154,
       "bigEventRating": 1.22,
       "majorRating": 1.23,
       "arenaPlayoffRating": 1.24,
@@ -197,73 +208,24 @@
       "openingKillRating": 1.10,
       "clutchesWon": 49
     },
-    "mvps": [],
+    "mvps": [
+      { "event": "BLAST Open Rotterdam 2026", "tier": "elite", "rating": 1.34 }
+    ],
     "evps": [
       { "event": "IEM Kraków 2026", "tier": "super_elite", "rating": 1.26 },
       { "event": "ESL Pro League Season 24", "tier": "elite", "rating": 1.24 },
       { "event": "IEM Rio 2026", "tier": "big_event", "rating": 1.22 },
       { "event": "IEM Cologne Major 2026", "tier": "major", "rating": 1.21 },
-      { "event": "BLAST Open Spring 2026", "tier": "elite", "rating": 1.22 }
+      { "event": "PGL Cluj-Napoca 2026", "tier": "big_event", "rating": 1.22 }
     ],
     "notableEvents": [
+      { "event": "BLAST Open Rotterdam 2026", "tier": "elite", "placement": "1st", "rating": 1.34, "maps": 13 },
       { "event": "IEM Kraków 2026", "tier": "super_elite", "placement": "1st", "rating": 1.26, "maps": 13 },
       { "event": "ESL Pro League Season 24", "tier": "elite", "placement": "1st", "rating": 1.24, "maps": 15 },
-      { "event": "IEM Rio 2026", "tier": "big_event", "placement": "1st", "rating": 1.22, "maps": 14 },
       { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "3rd-4th", "rating": 1.21, "maps": 14 }
     ],
     "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
-  },
-  {
-    "id": "sh1ro",
-    "nickname": "sh1ro",
-    "realName": "Dmitry Sokolov",
-    "countryCode": "RU",
-    "countryName": "俄罗斯",
-    "age": 25,
-    "team": "Team Spirit",
-    "teamTag": "TS",
-    "teamColor": "#38bdf8",
-    "role": "AWPer",
-    "photoUrl": "https://liquipedia.net/commons/images/2/26/Sh1ro_at_IEM_Rio_2026.jpg",
-    "hltvProfileUrl": "https://www.hltv.org/player/16920/sh1ro",
-    "stats": {
-      "rating21": 1.23,
-      "dpr": 0.55,
-      "kast": 77.4,
-      "impact": 1.18,
-      "adr": 79.2,
-      "kpr": 0.78,
-      "kdRatio": 1.42,
-      "headshotPct": 30.2,
-      "mapsPlayed": 156,
-      "bigEventMaps": 142,
-      "bigEventRating": 1.22,
-      "majorRating": 1.21,
-      "arenaPlayoffRating": 1.20,
-      "vsTop5Rating": 1.17,
-      "vsTop10Rating": 1.20,
-      "vsTop20Rating": 1.22,
-      "mapsAbove100Pct": 82.8,
-      "mapsAbove115Pct": 56.1,
-      "openingKillRating": 1.15,
-      "clutchesWon": 50
-    },
-    "mvps": [],
-    "evps": [
-      { "event": "Esports World Cup 2026", "tier": "elite", "rating": 1.26 },
-      { "event": "BLAST Open Fall 2026", "tier": "elite", "rating": 1.25 },
-      { "event": "IEM Cologne Major 2026", "tier": "major", "rating": 1.22 },
-      { "event": "BLAST Rivals Fall 2026", "tier": "elite", "rating": 1.21 }
-    ],
-    "notableEvents": [
-      { "event": "Esports World Cup 2026", "tier": "elite", "placement": "1st", "rating": 1.26, "maps": 12 },
-      { "event": "BLAST Open Fall 2026", "tier": "elite", "placement": "1st", "rating": 1.25, "maps": 13 },
-      { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "3rd-4th", "rating": 1.22, "maps": 14 },
-      { "event": "BLAST Rivals Fall 2026", "tier": "elite", "placement": "2nd", "rating": 1.21, "maps": 12 }
-    ],
-    "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
+    "updatedAt": "2026-12-13T00:00:00Z"
   },
   {
     "id": "kscerato",
@@ -279,7 +241,9 @@
     "photoUrl": "https://liquipedia.net/commons/images/e/ef/KSCERATO_at_BLAST_Open_Spring_2026.jpg",
     "hltvProfileUrl": "https://www.hltv.org/player/15631/kscerato",
     "stats": {
+      "rating30": 1.21,
       "rating21": 1.21,
+      "roundSwing": 1.86,
       "dpr": 0.58,
       "kast": 76.9,
       "impact": 1.19,
@@ -287,35 +251,90 @@
       "kpr": 0.77,
       "kdRatio": 1.33,
       "headshotPct": 51.8,
-      "mapsPlayed": 154,
-      "bigEventMaps": 138,
+      "mapsPlayed": 162,
+      "bigEventMaps": 146,
       "bigEventRating": 1.21,
-      "majorRating": 1.22,
-      "arenaPlayoffRating": 1.21,
+      "majorRating": 1.23,
+      "arenaPlayoffRating": 1.22,
       "vsTop5Rating": 1.17,
       "vsTop10Rating": 1.19,
       "vsTop20Rating": 1.21,
       "mapsAbove100Pct": 79.8,
-      "mapsAbove115Pct": 54.4,
+      "mapsAbove115Pct": 54.6,
       "openingKillRating": 1.09,
-      "clutchesWon": 47
+      "clutchesWon": 48
     },
     "mvps": [
-      { "event": "BLAST Rivals Fall 2026", "tier": "elite", "rating": 1.31 }
+      { "event": "BLAST Rivals 2026 Season 2", "tier": "elite", "rating": 1.31 }
     ],
     "evps": [
+      { "event": "PGL Major Singapore 2026", "tier": "major", "rating": 1.22 },
       { "event": "IEM Cologne Major 2026", "tier": "major", "rating": 1.23 },
       { "event": "IEM Kraków 2026", "tier": "super_elite", "rating": 1.21 },
       { "event": "ESL Pro League Season 24", "tier": "elite", "rating": 1.20 }
     ],
     "notableEvents": [
-      { "event": "BLAST Rivals Fall 2026", "tier": "elite", "placement": "1st", "rating": 1.31, "maps": 12 },
+      { "event": "BLAST Rivals 2026 Season 2", "tier": "elite", "placement": "1st", "rating": 1.31, "maps": 12 },
+      { "event": "PGL Major Singapore 2026", "tier": "major", "placement": "2nd", "rating": 1.22, "maps": 18 },
       { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "2nd", "rating": 1.23, "maps": 17 },
-      { "event": "IEM Kraków 2026", "tier": "super_elite", "placement": "3rd-4th", "rating": 1.21, "maps": 13 },
-      { "event": "PGL Major Singapore 2026", "tier": "major", "placement": "Playoffs", "rating": 1.21, "maps": 10 }
+      { "event": "IEM Kraków 2026", "tier": "super_elite", "placement": "3rd-4th", "rating": 1.21, "maps": 13 }
     ],
     "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
+    "updatedAt": "2026-12-13T00:00:00Z"
+  },
+  {
+    "id": "sh1ro",
+    "nickname": "sh1ro",
+    "realName": "Dmitry Sokolov",
+    "countryCode": "RU",
+    "countryName": "俄罗斯",
+    "age": 25,
+    "team": "Team Spirit",
+    "teamTag": "TS",
+    "teamColor": "#38bdf8",
+    "role": "AWPer",
+    "photoUrl": "https://liquipedia.net/commons/images/2/26/Sh1ro_at_IEM_Rio_2026.jpg",
+    "hltvProfileUrl": "https://www.hltv.org/player/16920/sh1ro",
+    "stats": {
+      "rating30": 1.23,
+      "rating21": 1.23,
+      "roundSwing": 1.74,
+      "dpr": 0.55,
+      "kast": 77.4,
+      "impact": 1.18,
+      "adr": 79.2,
+      "kpr": 0.78,
+      "kdRatio": 1.42,
+      "headshotPct": 30.2,
+      "mapsPlayed": 160,
+      "bigEventMaps": 146,
+      "bigEventRating": 1.22,
+      "majorRating": 1.21,
+      "arenaPlayoffRating": 1.20,
+      "vsTop5Rating": 1.17,
+      "vsTop10Rating": 1.20,
+      "vsTop20Rating": 1.22,
+      "mapsAbove100Pct": 82.8,
+      "mapsAbove115Pct": 56.1,
+      "openingKillRating": 1.15,
+      "clutchesWon": 50
+    },
+    "mvps": [],
+    "evps": [
+      { "event": "Esports World Cup 2026", "tier": "elite", "rating": 1.26 },
+      { "event": "BLAST Open Porto 2026", "tier": "elite", "rating": 1.25 },
+      { "event": "PGL Astana 2026", "tier": "big_event", "rating": 1.24 },
+      { "event": "IEM Cologne Major 2026", "tier": "major", "rating": 1.22 },
+      { "event": "BLAST Rivals 2026 Season 2", "tier": "elite", "rating": 1.21 }
+    ],
+    "notableEvents": [
+      { "event": "Esports World Cup 2026", "tier": "elite", "placement": "1st", "rating": 1.26, "maps": 17 },
+      { "event": "BLAST Open Porto 2026", "tier": "elite", "placement": "1st", "rating": 1.25, "maps": 13 },
+      { "event": "PGL Astana 2026", "tier": "big_event", "placement": "1st", "rating": 1.24, "maps": 14 },
+      { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "3rd-4th", "rating": 1.22, "maps": 14 }
+    ],
+    "source": "snapshot",
+    "updatedAt": "2026-12-13T00:00:00Z"
   },
   {
     "id": "molodoy",
@@ -331,94 +350,45 @@
     "photoUrl": "https://liquipedia.net/commons/images/4/48/Molodoy_at_IEM_Krak%C3%B3w_2026.jpg",
     "hltvProfileUrl": "https://www.hltv.org/player/23793/molodoy",
     "stats": {
+      "rating30": 1.21,
       "rating21": 1.21,
+      "roundSwing": 2.05,
       "dpr": 0.59,
-      "kast": 74.8,
+      "kast": 74.9,
       "impact": 1.28,
-      "adr": 80.8,
+      "adr": 80.9,
       "kpr": 0.79,
       "kdRatio": 1.34,
       "headshotPct": 33.8,
-      "mapsPlayed": 154,
-      "bigEventMaps": 138,
-      "bigEventRating": 1.20,
-      "majorRating": 1.21,
-      "arenaPlayoffRating": 1.20,
-      "vsTop5Rating": 1.16,
-      "vsTop10Rating": 1.18,
-      "vsTop20Rating": 1.20,
-      "mapsAbove100Pct": 76.4,
-      "mapsAbove115Pct": 55.2,
+      "mapsPlayed": 162,
+      "bigEventMaps": 146,
+      "bigEventRating": 1.21,
+      "majorRating": 1.24,
+      "arenaPlayoffRating": 1.22,
+      "vsTop5Rating": 1.17,
+      "vsTop10Rating": 1.19,
+      "vsTop20Rating": 1.21,
+      "mapsAbove100Pct": 76.8,
+      "mapsAbove115Pct": 55.6,
       "openingKillRating": 1.21,
-      "clutchesWon": 40
+      "clutchesWon": 41
     },
     "mvps": [],
     "evps": [
+      { "event": "PGL Major Singapore 2026", "tier": "major", "rating": 1.25 },
       { "event": "IEM Cologne Major 2026", "tier": "major", "rating": 1.24 },
-      { "event": "BLAST Rivals Fall 2026", "tier": "elite", "rating": 1.24 },
+      { "event": "BLAST Rivals 2026 Season 2", "tier": "elite", "rating": 1.24 },
       { "event": "IEM Kraków 2026", "tier": "super_elite", "rating": 1.22 },
-      { "event": "BLAST Open Spring 2026", "tier": "elite", "rating": 1.20 }
+      { "event": "PGL Masters Bucharest 2026", "tier": "big_event", "rating": 1.21 }
     ],
     "notableEvents": [
+      { "event": "PGL Major Singapore 2026", "tier": "major", "placement": "2nd", "rating": 1.25, "maps": 18 },
       { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "2nd", "rating": 1.24, "maps": 17 },
-      { "event": "BLAST Rivals Fall 2026", "tier": "elite", "placement": "1st", "rating": 1.24, "maps": 12 },
-      { "event": "IEM Kraków 2026", "tier": "super_elite", "placement": "3rd-4th", "rating": 1.22, "maps": 13 },
-      { "event": "PGL Major Singapore 2026", "tier": "major", "placement": "Playoffs", "rating": 1.20, "maps": 10 }
+      { "event": "BLAST Rivals 2026 Season 2", "tier": "elite", "placement": "1st", "rating": 1.24, "maps": 12 },
+      { "event": "IEM Kraków 2026", "tier": "super_elite", "placement": "3rd-4th", "rating": 1.22, "maps": 13 }
     ],
     "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
-  },
-  {
-    "id": "spinx",
-    "nickname": "Spinx",
-    "realName": "Lotan Giladi",
-    "countryCode": "IL",
-    "countryName": "以色列",
-    "age": 26,
-    "team": "MOUZ",
-    "teamTag": "MOUZ",
-    "teamColor": "#ef4444",
-    "role": "Lurker / Rifler",
-    "photoUrl": "https://liquipedia.net/commons/images/e/e3/Spinx_at_IEM_Rio_2026.jpg",
-    "hltvProfileUrl": "https://www.hltv.org/player/18221/spinx",
-    "stats": {
-      "rating21": 1.19,
-      "dpr": 0.60,
-      "kast": 76.2,
-      "impact": 1.20,
-      "adr": 82.1,
-      "kpr": 0.77,
-      "kdRatio": 1.28,
-      "headshotPct": 54.1,
-      "mapsPlayed": 168,
-      "bigEventMaps": 154,
-      "bigEventRating": 1.19,
-      "majorRating": 1.18,
-      "arenaPlayoffRating": 1.19,
-      "vsTop5Rating": 1.15,
-      "vsTop10Rating": 1.17,
-      "vsTop20Rating": 1.19,
-      "mapsAbove100Pct": 77.8,
-      "mapsAbove115Pct": 52.6,
-      "openingKillRating": 1.11,
-      "clutchesWon": 44
-    },
-    "mvps": [
-      { "event": "BLAST Bounty Summer 2026", "tier": "big_event", "rating": 1.29 }
-    ],
-    "evps": [
-      { "event": "ESL Pro League Season 24", "tier": "elite", "rating": 1.22 },
-      { "event": "IEM Kraków 2026", "tier": "super_elite", "rating": 1.20 },
-      { "event": "IEM Rio 2026", "tier": "big_event", "rating": 1.19 }
-    ],
-    "notableEvents": [
-      { "event": "BLAST Bounty Summer 2026", "tier": "big_event", "placement": "1st", "rating": 1.29, "maps": 12 },
-      { "event": "ESL Pro League Season 24", "tier": "elite", "placement": "2nd", "rating": 1.22, "maps": 16 },
-      { "event": "IEM Kraków 2026", "tier": "super_elite", "placement": "2nd", "rating": 1.20, "maps": 15 },
-      { "event": "IEM Rio 2026", "tier": "big_event", "placement": "3rd-4th", "rating": 1.19, "maps": 13 }
-    ],
-    "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
+    "updatedAt": "2026-12-13T00:00:00Z"
   },
   {
     "id": "kyousuke",
@@ -434,7 +404,9 @@
     "photoUrl": "https://liquipedia.net/commons/images/6/6d/Kyousuke_at_BLAST_Open_Spring_2026.jpg",
     "hltvProfileUrl": "https://www.hltv.org/player/24177/kyousuke",
     "stats": {
+      "rating30": 1.20,
       "rating21": 1.20,
+      "roundSwing": 2.12,
       "dpr": 0.65,
       "kast": 74.6,
       "impact": 1.31,
@@ -442,11 +414,11 @@
       "kpr": 0.80,
       "kdRatio": 1.23,
       "headshotPct": 60.4,
-      "mapsPlayed": 144,
-      "bigEventMaps": 130,
+      "mapsPlayed": 146,
+      "bigEventMaps": 132,
       "bigEventRating": 1.19,
       "majorRating": 1.21,
-      "arenaPlayoffRating": 1.18,
+      "arenaPlayoffRating": 1.19,
       "vsTop5Rating": 1.14,
       "vsTop10Rating": 1.17,
       "vsTop20Rating": 1.19,
@@ -459,16 +431,177 @@
     "evps": [
       { "event": "IEM Cologne Major 2026", "tier": "major", "rating": 1.23 },
       { "event": "BLAST Bounty Winter 2026", "tier": "elite", "rating": 1.22 },
-      { "event": "BLAST Open Spring 2026", "tier": "elite", "rating": 1.20 }
+      { "event": "BLAST Open Rotterdam 2026", "tier": "elite", "rating": 1.20 }
     ],
     "notableEvents": [
       { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "1st", "rating": 1.23, "maps": 17 },
-      { "event": "BLAST Bounty Winter 2026", "tier": "elite", "placement": "1st", "rating": 1.22, "maps": 11 },
-      { "event": "BLAST Open Spring 2026", "tier": "elite", "placement": "3rd-4th", "rating": 1.20, "maps": 12 },
-      { "event": "PGL Major Singapore 2026", "tier": "major", "placement": "Playoffs", "rating": 1.19, "maps": 10 }
+      { "event": "BLAST Bounty Winter 2026", "tier": "elite", "placement": "2nd", "rating": 1.22, "maps": 11 },
+      { "event": "BLAST Open Rotterdam 2026", "tier": "elite", "placement": "3rd-4th", "rating": 1.20, "maps": 12 },
+      { "event": "PGL Major Singapore 2026", "tier": "major", "placement": "5th-8th", "rating": 1.18, "maps": 12 }
     ],
     "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
+    "updatedAt": "2026-12-13T00:00:00Z"
+  },
+  {
+    "id": "w0nderful",
+    "nickname": "w0nderful",
+    "realName": "Ihor Zhdanov",
+    "countryCode": "UA",
+    "countryName": "乌克兰",
+    "age": 22,
+    "team": "Natus Vincere",
+    "teamTag": "NAVI",
+    "teamColor": "#facc15",
+    "role": "AWPer",
+    "photoUrl": "https://liquipedia.net/commons/images/9/9e/W0nderful_at_BLAST_Open_Spring_2026.jpg",
+    "hltvProfileUrl": "https://www.hltv.org/player/20384/w0nderful",
+    "stats": {
+      "rating30": 1.18,
+      "rating21": 1.18,
+      "roundSwing": 1.72,
+      "dpr": 0.59,
+      "kast": 75.1,
+      "impact": 1.17,
+      "adr": 75.8,
+      "kpr": 0.75,
+      "kdRatio": 1.27,
+      "headshotPct": 34.4,
+      "mapsPlayed": 156,
+      "bigEventMaps": 140,
+      "bigEventRating": 1.18,
+      "majorRating": 1.23,
+      "arenaPlayoffRating": 1.21,
+      "vsTop5Rating": 1.14,
+      "vsTop10Rating": 1.16,
+      "vsTop20Rating": 1.18,
+      "mapsAbove100Pct": 75.2,
+      "mapsAbove115Pct": 49.4,
+      "openingKillRating": 1.16,
+      "clutchesWon": 41
+    },
+    "mvps": [
+      { "event": "IEM Atlanta 2026", "tier": "big_event", "rating": 1.31 }
+    ],
+    "evps": [
+      { "event": "PGL Major Singapore 2026", "tier": "major", "rating": 1.26 },
+      { "event": "ESL Pro League Season 23", "tier": "elite", "rating": 1.19 },
+      { "event": "ESL Pro League Season 24", "tier": "elite", "rating": 1.17 }
+    ],
+    "notableEvents": [
+      { "event": "PGL Major Singapore 2026", "tier": "major", "placement": "1st", "rating": 1.26, "maps": 18 },
+      { "event": "IEM Atlanta 2026", "tier": "big_event", "placement": "1st", "rating": 1.31, "maps": 14 },
+      { "event": "ESL Pro League Season 23", "tier": "elite", "placement": "1st", "rating": 1.19, "maps": 15 },
+      { "event": "IEM Kraków 2026", "tier": "super_elite", "placement": "5th-6th", "rating": 1.14, "maps": 11 }
+    ],
+    "source": "snapshot",
+    "updatedAt": "2026-12-13T00:00:00Z"
+  },
+  {
+    "id": "spinx",
+    "nickname": "Spinx",
+    "realName": "Lotan Giladi",
+    "countryCode": "IL",
+    "countryName": "以色列",
+    "age": 26,
+    "team": "MOUZ",
+    "teamTag": "MOUZ",
+    "teamColor": "#ef4444",
+    "role": "Lurker / Rifler",
+    "photoUrl": "https://liquipedia.net/commons/images/e/e3/Spinx_at_IEM_Rio_2026.jpg",
+    "hltvProfileUrl": "https://www.hltv.org/player/18221/spinx",
+    "stats": {
+      "rating30": 1.19,
+      "rating21": 1.19,
+      "roundSwing": 1.68,
+      "dpr": 0.60,
+      "kast": 76.2,
+      "impact": 1.20,
+      "adr": 82.1,
+      "kpr": 0.77,
+      "kdRatio": 1.28,
+      "headshotPct": 54.1,
+      "mapsPlayed": 170,
+      "bigEventMaps": 156,
+      "bigEventRating": 1.19,
+      "majorRating": 1.18,
+      "arenaPlayoffRating": 1.19,
+      "vsTop5Rating": 1.15,
+      "vsTop10Rating": 1.17,
+      "vsTop20Rating": 1.19,
+      "mapsAbove100Pct": 77.8,
+      "mapsAbove115Pct": 52.6,
+      "openingKillRating": 1.11,
+      "clutchesWon": 44
+    },
+    "mvps": [],
+    "evps": [
+      { "event": "ESL Pro League Season 24", "tier": "elite", "rating": 1.22 },
+      { "event": "IEM Kraków 2026", "tier": "super_elite", "rating": 1.20 },
+      { "event": "BLAST Open Porto 2026", "tier": "elite", "rating": 1.21 },
+      { "event": "IEM Rio 2026", "tier": "big_event", "rating": 1.19 },
+      { "event": "PGL Major Singapore 2026", "tier": "major", "rating": 1.18 }
+    ],
+    "notableEvents": [
+      { "event": "ESL Pro League Season 24", "tier": "elite", "placement": "2nd", "rating": 1.22, "maps": 16 },
+      { "event": "BLAST Open Porto 2026", "tier": "elite", "placement": "2nd", "rating": 1.21, "maps": 15 },
+      { "event": "IEM Kraków 2026", "tier": "super_elite", "placement": "2nd", "rating": 1.20, "maps": 15 },
+      { "event": "IEM Rio 2026", "tier": "big_event", "placement": "3rd-4th", "rating": 1.19, "maps": 13 }
+    ],
+    "source": "snapshot",
+    "updatedAt": "2026-12-13T00:00:00Z"
+  },
+  {
+    "id": "niko",
+    "nickname": "NiKo",
+    "realName": "Nikola Kovač",
+    "countryCode": "BA",
+    "countryName": "波黑",
+    "age": 29,
+    "team": "Team Falcons",
+    "teamTag": "FLC",
+    "teamColor": "#10b981",
+    "role": "Star Rifler",
+    "photoUrl": "https://liquipedia.net/commons/images/1/19/NiKo_at_BLAST_Open_Spring_2026.jpg",
+    "hltvProfileUrl": "https://www.hltv.org/player/3741/niko",
+    "stats": {
+      "rating30": 1.16,
+      "rating21": 1.16,
+      "roundSwing": 1.64,
+      "dpr": 0.64,
+      "kast": 74.1,
+      "impact": 1.23,
+      "adr": 84.1,
+      "kpr": 0.76,
+      "kdRatio": 1.19,
+      "headshotPct": 54.4,
+      "mapsPlayed": 154,
+      "bigEventMaps": 140,
+      "bigEventRating": 1.16,
+      "majorRating": 1.18,
+      "arenaPlayoffRating": 1.17,
+      "vsTop5Rating": 1.12,
+      "vsTop10Rating": 1.14,
+      "vsTop20Rating": 1.16,
+      "mapsAbove100Pct": 73.4,
+      "mapsAbove115Pct": 48.6,
+      "openingKillRating": 1.17,
+      "clutchesWon": 35
+    },
+    "mvps": [
+      { "event": "BLAST Bounty Winter 2026", "tier": "elite", "rating": 1.29 }
+    ],
+    "evps": [
+      { "event": "IEM Cologne Major 2026", "tier": "major", "rating": 1.20 },
+      { "event": "IEM Kraków 2026", "tier": "super_elite", "rating": 1.16 }
+    ],
+    "notableEvents": [
+      { "event": "BLAST Bounty Winter 2026", "tier": "elite", "placement": "2nd", "rating": 1.29, "maps": 11 },
+      { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "1st", "rating": 1.20, "maps": 17 },
+      { "event": "IEM Kraków 2026", "tier": "super_elite", "placement": "3rd-4th", "rating": 1.16, "maps": 13 },
+      { "event": "PGL Major Singapore 2026", "tier": "major", "placement": "5th-8th", "rating": 1.15, "maps": 12 }
+    ],
+    "source": "snapshot",
+    "updatedAt": "2026-12-13T00:00:00Z"
   },
   {
     "id": "flamez",
@@ -484,7 +617,9 @@
     "photoUrl": "https://liquipedia.net/commons/images/2/29/FlameZ_at_BLAST_Open_Spring_2026.jpg",
     "hltvProfileUrl": "https://www.hltv.org/player/19486/flamez",
     "stats": {
+      "rating30": 1.17,
       "rating21": 1.17,
+      "roundSwing": 1.78,
       "dpr": 0.65,
       "kast": 75.8,
       "impact": 1.25,
@@ -492,8 +627,8 @@
       "kpr": 0.77,
       "kdRatio": 1.18,
       "headshotPct": 57.9,
-      "mapsPlayed": 162,
-      "bigEventMaps": 148,
+      "mapsPlayed": 168,
+      "bigEventMaps": 154,
       "bigEventRating": 1.17,
       "majorRating": 1.18,
       "arenaPlayoffRating": 1.18,
@@ -510,7 +645,8 @@
       { "event": "IEM Kraków 2026", "tier": "super_elite", "rating": 1.21 },
       { "event": "ESL Pro League Season 24", "tier": "elite", "rating": 1.20 },
       { "event": "IEM Rio 2026", "tier": "big_event", "rating": 1.19 },
-      { "event": "BLAST Open Spring 2026", "tier": "elite", "rating": 1.18 }
+      { "event": "BLAST Rivals 2026 Season 1", "tier": "elite", "rating": 1.19 },
+      { "event": "BLAST Open Rotterdam 2026", "tier": "elite", "rating": 1.18 }
     ],
     "notableEvents": [
       { "event": "IEM Kraków 2026", "tier": "super_elite", "placement": "1st", "rating": 1.21, "maps": 13 },
@@ -519,7 +655,114 @@
       { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "3rd-4th", "rating": 1.17, "maps": 14 }
     ],
     "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
+    "updatedAt": "2026-12-13T00:00:00Z"
+  },
+  {
+    "id": "makazze",
+    "nickname": "makazze",
+    "realName": "Drin Shaqiri",
+    "countryCode": "XK",
+    "countryName": "科索沃",
+    "age": 19,
+    "team": "Natus Vincere",
+    "teamTag": "NAVI",
+    "teamColor": "#facc15",
+    "role": "Entry / Star Rifler",
+    "photoUrl": "https://liquipedia.net/commons/images/7/7b/Makazze_at_BLAST_Open_Spring_2026.jpg",
+    "hltvProfileUrl": "https://www.hltv.org/player/22934/makazze",
+    "stats": {
+      "rating30": 1.16,
+      "rating21": 1.16,
+      "roundSwing": 1.76,
+      "dpr": 0.65,
+      "kast": 74.2,
+      "impact": 1.24,
+      "adr": 82.8,
+      "kpr": 0.76,
+      "kdRatio": 1.17,
+      "headshotPct": 58.4,
+      "mapsPlayed": 156,
+      "bigEventMaps": 140,
+      "bigEventRating": 1.16,
+      "majorRating": 1.21,
+      "arenaPlayoffRating": 1.19,
+      "vsTop5Rating": 1.12,
+      "vsTop10Rating": 1.15,
+      "vsTop20Rating": 1.16,
+      "mapsAbove100Pct": 73.2,
+      "mapsAbove115Pct": 48.2,
+      "openingKillRating": 1.19,
+      "clutchesWon": 31
+    },
+    "mvps": [
+      { "event": "ESL Pro League Season 23", "tier": "elite", "rating": 1.28 }
+    ],
+    "evps": [
+      { "event": "PGL Major Singapore 2026", "tier": "major", "rating": 1.22 },
+      { "event": "IEM Atlanta 2026", "tier": "big_event", "rating": 1.18 }
+    ],
+    "notableEvents": [
+      { "event": "PGL Major Singapore 2026", "tier": "major", "placement": "1st", "rating": 1.22, "maps": 18 },
+      { "event": "ESL Pro League Season 23", "tier": "elite", "placement": "1st", "rating": 1.28, "maps": 15 },
+      { "event": "IEM Atlanta 2026", "tier": "big_event", "placement": "1st", "rating": 1.18, "maps": 14 },
+      { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "9th-11th", "rating": 1.14, "maps": 10 }
+    ],
+    "source": "snapshot",
+    "updatedAt": "2026-12-13T00:00:00Z"
+  },
+  {
+    "id": "yekindar",
+    "nickname": "YEKINDAR",
+    "realName": "Mareks Gaļinskis",
+    "countryCode": "LV",
+    "countryName": "拉脱维亚",
+    "age": 27,
+    "team": "FURIA",
+    "teamTag": "FUR",
+    "teamColor": "#14b8a6",
+    "role": "Entry Fragger",
+    "photoUrl": "https://liquipedia.net/commons/images/5/50/YEKINDAR_at_BLAST_Open_Spring_2026.jpg",
+    "hltvProfileUrl": "https://www.hltv.org/player/13776/yekindar",
+    "stats": {
+      "rating30": 1.15,
+      "rating21": 1.15,
+      "roundSwing": 1.66,
+      "dpr": 0.67,
+      "kast": 74.0,
+      "impact": 1.25,
+      "adr": 83.4,
+      "kpr": 0.76,
+      "kdRatio": 1.13,
+      "headshotPct": 58.6,
+      "mapsPlayed": 162,
+      "bigEventMaps": 146,
+      "bigEventRating": 1.15,
+      "majorRating": 1.16,
+      "arenaPlayoffRating": 1.16,
+      "vsTop5Rating": 1.11,
+      "vsTop10Rating": 1.13,
+      "vsTop20Rating": 1.15,
+      "mapsAbove100Pct": 72.4,
+      "mapsAbove115Pct": 47.2,
+      "openingKillRating": 1.24,
+      "clutchesWon": 29
+    },
+    "mvps": [
+      { "event": "PGL Masters Bucharest 2026", "tier": "big_event", "rating": 1.24 }
+    ],
+    "evps": [
+      { "event": "BLAST Rivals 2026 Season 2", "tier": "elite", "rating": 1.20 },
+      { "event": "PGL Major Singapore 2026", "tier": "major", "rating": 1.17 },
+      { "event": "IEM Cologne Major 2026", "tier": "major", "rating": 1.17 }
+    ],
+    "notableEvents": [
+      { "event": "PGL Masters Bucharest 2026", "tier": "big_event", "placement": "1st", "rating": 1.24, "maps": 14 },
+      { "event": "BLAST Rivals 2026 Season 2", "tier": "elite", "placement": "1st", "rating": 1.20, "maps": 12 },
+      { "event": "PGL Major Singapore 2026", "tier": "major", "placement": "2nd", "rating": 1.17, "maps": 18 },
+      { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "2nd", "rating": 1.17, "maps": 17 }
+    ],
+    "source": "snapshot",
+    "updatedAt": "2026-12-13T00:00:00Z"
   },
   {
     "id": "xantares",
@@ -535,7 +778,9 @@
     "photoUrl": "https://liquipedia.net/commons/images/d/d5/XANTARES_at_BLAST_Open_Spring_2026.jpg",
     "hltvProfileUrl": "https://www.hltv.org/player/7218/xantares",
     "stats": {
+      "rating30": 1.19,
       "rating21": 1.19,
+      "roundSwing": 1.95,
       "dpr": 0.65,
       "kast": 74.2,
       "impact": 1.27,
@@ -543,8 +788,8 @@
       "kpr": 0.79,
       "kdRatio": 1.22,
       "headshotPct": 58.8,
-      "mapsPlayed": 150,
-      "bigEventMaps": 132,
+      "mapsPlayed": 152,
+      "bigEventMaps": 134,
       "bigEventRating": 1.18,
       "majorRating": 1.15,
       "arenaPlayoffRating": 1.15,
@@ -556,21 +801,20 @@
       "openingKillRating": 1.18,
       "clutchesWon": 31
     },
-    "mvps": [
-      { "event": "StarLadder StarSeries Fall 2026", "tier": "big_event", "rating": 1.30 }
-    ],
+    "mvps": [],
     "evps": [
+      { "event": "StarLadder StarSeries Fall 2026", "tier": "big_event", "rating": 1.24 },
       { "event": "IEM Rio 2026", "tier": "big_event", "rating": 1.22 },
-      { "event": "BLAST Open Fall 2026", "tier": "elite", "rating": 1.20 }
+      { "event": "BLAST Open Porto 2026", "tier": "elite", "rating": 1.20 }
     ],
     "notableEvents": [
-      { "event": "StarLadder StarSeries Fall 2026", "tier": "big_event", "placement": "1st", "rating": 1.30, "maps": 13 },
+      { "event": "StarLadder StarSeries Fall 2026", "tier": "big_event", "placement": "2nd", "rating": 1.24, "maps": 14 },
       { "event": "IEM Rio 2026", "tier": "big_event", "placement": "2nd", "rating": 1.22, "maps": 15 },
-      { "event": "BLAST Open Fall 2026", "tier": "elite", "placement": "3rd-4th", "rating": 1.20, "maps": 12 },
+      { "event": "BLAST Open Porto 2026", "tier": "elite", "placement": "3rd-4th", "rating": 1.20, "maps": 12 },
       { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "5th-8th", "rating": 1.15, "maps": 12 }
     ],
     "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
+    "updatedAt": "2026-12-13T00:00:00Z"
   },
   {
     "id": "torzsi",
@@ -586,7 +830,9 @@
     "photoUrl": "https://liquipedia.net/commons/images/f/f1/Torzsi_at_IEM_Rio_2026.jpg",
     "hltvProfileUrl": "https://www.hltv.org/player/20328/torzsi",
     "stats": {
+      "rating30": 1.16,
       "rating21": 1.16,
+      "roundSwing": 1.48,
       "dpr": 0.59,
       "kast": 75.0,
       "impact": 1.16,
@@ -594,8 +840,8 @@
       "kpr": 0.74,
       "kdRatio": 1.25,
       "headshotPct": 31.8,
-      "mapsPlayed": 168,
-      "bigEventMaps": 154,
+      "mapsPlayed": 170,
+      "bigEventMaps": 156,
       "bigEventRating": 1.16,
       "majorRating": 1.16,
       "arenaPlayoffRating": 1.15,
@@ -610,18 +856,18 @@
     "mvps": [],
     "evps": [
       { "event": "ESL Pro League Season 24", "tier": "elite", "rating": 1.20 },
-      { "event": "BLAST Bounty Summer 2026", "tier": "big_event", "rating": 1.21 },
+      { "event": "BLAST Open Porto 2026", "tier": "elite", "rating": 1.19 },
       { "event": "IEM Kraków 2026", "tier": "super_elite", "rating": 1.18 },
       { "event": "IEM Rio 2026", "tier": "big_event", "rating": 1.17 }
     ],
     "notableEvents": [
-      { "event": "BLAST Bounty Summer 2026", "tier": "big_event", "placement": "1st", "rating": 1.21, "maps": 12 },
       { "event": "ESL Pro League Season 24", "tier": "elite", "placement": "2nd", "rating": 1.20, "maps": 16 },
+      { "event": "BLAST Open Porto 2026", "tier": "elite", "placement": "2nd", "rating": 1.19, "maps": 15 },
       { "event": "IEM Kraków 2026", "tier": "super_elite", "placement": "2nd", "rating": 1.18, "maps": 15 },
       { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "5th-8th", "rating": 1.16, "maps": 12 }
     ],
     "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
+    "updatedAt": "2026-12-13T00:00:00Z"
   },
   {
     "id": "frozen",
@@ -637,7 +883,9 @@
     "photoUrl": "https://liquipedia.net/commons/images/5/56/Frozen_at_BLAST_Rivals_Spring_2026.jpg",
     "hltvProfileUrl": "https://www.hltv.org/player/9960/frozen",
     "stats": {
+      "rating30": 1.17,
       "rating21": 1.17,
+      "roundSwing": 1.54,
       "dpr": 0.62,
       "kast": 75.5,
       "impact": 1.17,
@@ -660,18 +908,18 @@
     },
     "mvps": [],
     "evps": [
-      { "event": "BLAST Rivals Spring 2026", "tier": "elite", "rating": 1.21 },
+      { "event": "BLAST Rivals 2026 Season 1", "tier": "elite", "rating": 1.21 },
       { "event": "IEM Cologne Major 2026", "tier": "major", "rating": 1.18 },
       { "event": "ESL Pro League Season 24", "tier": "elite", "rating": 1.18 }
     ],
     "notableEvents": [
-      { "event": "BLAST Rivals Spring 2026", "tier": "elite", "placement": "2nd", "rating": 1.21, "maps": 13 },
+      { "event": "BLAST Rivals 2026 Season 1", "tier": "elite", "placement": "2nd", "rating": 1.21, "maps": 13 },
       { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "5th-8th", "rating": 1.18, "maps": 12 },
       { "event": "ESL Pro League Season 24", "tier": "elite", "placement": "5th-8th", "rating": 1.18, "maps": 13 },
       { "event": "IEM Kraków 2026", "tier": "super_elite", "placement": "5th-6th", "rating": 1.15, "maps": 11 }
     ],
     "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
+    "updatedAt": "2026-12-13T00:00:00Z"
   },
   {
     "id": "xertion",
@@ -687,7 +935,9 @@
     "photoUrl": "https://liquipedia.net/commons/images/b/b4/XertioN_at_IEM_Krakow_2026.jpg",
     "hltvProfileUrl": "https://www.hltv.org/player/20567/xertion",
     "stats": {
+      "rating30": 1.16,
       "rating21": 1.16,
+      "roundSwing": 1.62,
       "dpr": 0.66,
       "kast": 74.4,
       "impact": 1.25,
@@ -695,8 +945,8 @@
       "kpr": 0.76,
       "kdRatio": 1.15,
       "headshotPct": 55.8,
-      "mapsPlayed": 168,
-      "bigEventMaps": 154,
+      "mapsPlayed": 170,
+      "bigEventMaps": 156,
       "bigEventRating": 1.15,
       "majorRating": 1.14,
       "arenaPlayoffRating": 1.14,
@@ -711,17 +961,121 @@
     "mvps": [],
     "evps": [
       { "event": "IEM Kraków 2026", "tier": "super_elite", "rating": 1.19 },
-      { "event": "BLAST Bounty Summer 2026", "tier": "big_event", "rating": 1.20 },
+      { "event": "BLAST Open Porto 2026", "tier": "elite", "rating": 1.18 },
       { "event": "ESL Pro League Season 24", "tier": "elite", "rating": 1.17 }
     ],
     "notableEvents": [
       { "event": "IEM Kraków 2026", "tier": "super_elite", "placement": "2nd", "rating": 1.19, "maps": 15 },
-      { "event": "BLAST Bounty Summer 2026", "tier": "big_event", "placement": "1st", "rating": 1.20, "maps": 12 },
+      { "event": "BLAST Open Porto 2026", "tier": "elite", "placement": "2nd", "rating": 1.18, "maps": 15 },
       { "event": "ESL Pro League Season 24", "tier": "elite", "placement": "2nd", "rating": 1.17, "maps": 16 },
       { "event": "IEM Rio 2026", "tier": "big_event", "placement": "3rd-4th", "rating": 1.14, "maps": 13 }
     ],
     "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
+    "updatedAt": "2026-12-13T00:00:00Z"
+  },
+  {
+    "id": "b1t",
+    "nickname": "b1t",
+    "realName": "Valeriy Vakhovskiy",
+    "countryCode": "UA",
+    "countryName": "乌克兰",
+    "age": 23,
+    "team": "Natus Vincere",
+    "teamTag": "NAVI",
+    "teamColor": "#facc15",
+    "role": "Rifler / Anchor",
+    "photoUrl": "https://liquipedia.net/commons/images/2/2e/B1t_at_BLAST_Open_Spring_2026.jpg",
+    "hltvProfileUrl": "https://www.hltv.org/player/18987/b1t",
+    "stats": {
+      "rating30": 1.15,
+      "rating21": 1.15,
+      "roundSwing": 1.44,
+      "dpr": 0.62,
+      "kast": 74.8,
+      "impact": 1.15,
+      "adr": 80.2,
+      "kpr": 0.74,
+      "kdRatio": 1.19,
+      "headshotPct": 65.1,
+      "mapsPlayed": 156,
+      "bigEventMaps": 140,
+      "bigEventRating": 1.15,
+      "majorRating": 1.19,
+      "arenaPlayoffRating": 1.17,
+      "vsTop5Rating": 1.10,
+      "vsTop10Rating": 1.13,
+      "vsTop20Rating": 1.15,
+      "mapsAbove100Pct": 73.6,
+      "mapsAbove115Pct": 46.2,
+      "openingKillRating": 1.10,
+      "clutchesWon": 37
+    },
+    "mvps": [],
+    "evps": [
+      { "event": "PGL Major Singapore 2026", "tier": "major", "rating": 1.20 },
+      { "event": "IEM Atlanta 2026", "tier": "big_event", "rating": 1.18 },
+      { "event": "ESL Pro League Season 23", "tier": "elite", "rating": 1.17 }
+    ],
+    "notableEvents": [
+      { "event": "PGL Major Singapore 2026", "tier": "major", "placement": "1st", "rating": 1.20, "maps": 18 },
+      { "event": "IEM Atlanta 2026", "tier": "big_event", "placement": "1st", "rating": 1.18, "maps": 14 },
+      { "event": "ESL Pro League Season 23", "tier": "elite", "placement": "1st", "rating": 1.17, "maps": 15 },
+      { "event": "IEM Kraków 2026", "tier": "super_elite", "placement": "5th-6th", "rating": 1.15, "maps": 11 }
+    ],
+    "source": "snapshot",
+    "updatedAt": "2026-12-13T00:00:00Z"
+  },
+  {
+    "id": "im",
+    "nickname": "iM",
+    "realName": "Mihai Ivan",
+    "countryCode": "RO",
+    "countryName": "罗马尼亚",
+    "age": 27,
+    "team": "Natus Vincere",
+    "teamTag": "NAVI",
+    "teamColor": "#facc15",
+    "role": "Rifler / Entry",
+    "photoUrl": "https://liquipedia.net/commons/images/8/8b/IM_at_BLAST_Open_Spring_2026.jpg",
+    "hltvProfileUrl": "https://www.hltv.org/player/14759/im",
+    "stats": {
+      "rating30": 1.15,
+      "rating21": 1.15,
+      "roundSwing": 1.56,
+      "dpr": 0.65,
+      "kast": 74.1,
+      "impact": 1.21,
+      "adr": 81.8,
+      "kpr": 0.75,
+      "kdRatio": 1.15,
+      "headshotPct": 55.4,
+      "mapsPlayed": 156,
+      "bigEventMaps": 140,
+      "bigEventRating": 1.15,
+      "majorRating": 1.19,
+      "arenaPlayoffRating": 1.18,
+      "vsTop5Rating": 1.10,
+      "vsTop10Rating": 1.13,
+      "vsTop20Rating": 1.15,
+      "mapsAbove100Pct": 72.4,
+      "mapsAbove115Pct": 46.8,
+      "openingKillRating": 1.16,
+      "clutchesWon": 32
+    },
+    "mvps": [],
+    "evps": [
+      { "event": "PGL Major Singapore 2026", "tier": "major", "rating": 1.21 },
+      { "event": "ESL Pro League Season 23", "tier": "elite", "rating": 1.18 },
+      { "event": "IEM Atlanta 2026", "tier": "big_event", "rating": 1.17 }
+    ],
+    "notableEvents": [
+      { "event": "PGL Major Singapore 2026", "tier": "major", "placement": "1st", "rating": 1.21, "maps": 18 },
+      { "event": "ESL Pro League Season 23", "tier": "elite", "placement": "1st", "rating": 1.18, "maps": 15 },
+      { "event": "IEM Atlanta 2026", "tier": "big_event", "placement": "1st", "rating": 1.17, "maps": 14 },
+      { "event": "BLAST Open Rotterdam 2026", "tier": "elite", "placement": "3rd-4th", "rating": 1.15, "maps": 12 }
+    ],
+    "source": "snapshot",
+    "updatedAt": "2026-12-13T00:00:00Z"
   },
   {
     "id": "pr",
@@ -737,7 +1091,9 @@
     "photoUrl": "https://liquipedia.net/commons/images/3/34/PR_at_BLAST_Bounty_Summer_2026.jpg",
     "hltvProfileUrl": "https://www.hltv.org/player/22894/pr",
     "stats": {
+      "rating30": 1.15,
       "rating21": 1.15,
+      "roundSwing": 1.38,
       "dpr": 0.63,
       "kast": 74.9,
       "impact": 1.18,
@@ -745,8 +1101,8 @@
       "kpr": 0.74,
       "kdRatio": 1.17,
       "headshotPct": 57.4,
-      "mapsPlayed": 168,
-      "bigEventMaps": 154,
+      "mapsPlayed": 170,
+      "bigEventMaps": 156,
       "bigEventRating": 1.15,
       "majorRating": 1.14,
       "arenaPlayoffRating": 1.15,
@@ -761,17 +1117,17 @@
     "mvps": [],
     "evps": [
       { "event": "ESL Pro League Season 24", "tier": "elite", "rating": 1.19 },
-      { "event": "BLAST Bounty Summer 2026", "tier": "big_event", "rating": 1.18 },
+      { "event": "BLAST Open Porto 2026", "tier": "elite", "rating": 1.17 },
       { "event": "IEM Rio 2026", "tier": "big_event", "rating": 1.17 }
     ],
     "notableEvents": [
-      { "event": "BLAST Bounty Summer 2026", "tier": "big_event", "placement": "1st", "rating": 1.18, "maps": 12 },
       { "event": "ESL Pro League Season 24", "tier": "elite", "placement": "2nd", "rating": 1.19, "maps": 16 },
+      { "event": "BLAST Open Porto 2026", "tier": "elite", "placement": "2nd", "rating": 1.17, "maps": 15 },
       { "event": "IEM Kraków 2026", "tier": "super_elite", "placement": "2nd", "rating": 1.14, "maps": 15 },
       { "event": "IEM Rio 2026", "tier": "big_event", "placement": "3rd-4th", "rating": 1.17, "maps": 13 }
     ],
     "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
+    "updatedAt": "2026-12-13T00:00:00Z"
   },
   {
     "id": "jimpphat",
@@ -787,7 +1143,9 @@
     "photoUrl": "https://liquipedia.net/commons/images/7/7d/Jimpphat_at_StarLadder_StarSeries_Fall_2026.jpg",
     "hltvProfileUrl": "https://www.hltv.org/player/18850/jimpphat",
     "stats": {
+      "rating30": 1.15,
       "rating21": 1.15,
+      "roundSwing": 1.32,
       "dpr": 0.60,
       "kast": 76.0,
       "impact": 1.14,
@@ -795,8 +1153,8 @@
       "kpr": 0.73,
       "kdRatio": 1.22,
       "headshotPct": 53.5,
-      "mapsPlayed": 150,
-      "bigEventMaps": 132,
+      "mapsPlayed": 152,
+      "bigEventMaps": 134,
       "bigEventRating": 1.15,
       "majorRating": 1.14,
       "arenaPlayoffRating": 1.14,
@@ -812,115 +1170,16 @@
     "evps": [
       { "event": "StarLadder StarSeries Fall 2026", "tier": "big_event", "rating": 1.21 },
       { "event": "IEM Rio 2026", "tier": "big_event", "rating": 1.18 },
-      { "event": "BLAST Open Fall 2026", "tier": "elite", "rating": 1.17 }
+      { "event": "BLAST Open Porto 2026", "tier": "elite", "rating": 1.17 }
     ],
     "notableEvents": [
-      { "event": "StarLadder StarSeries Fall 2026", "tier": "big_event", "placement": "1st", "rating": 1.21, "maps": 13 },
+      { "event": "StarLadder StarSeries Fall 2026", "tier": "big_event", "placement": "2nd", "rating": 1.21, "maps": 14 },
       { "event": "IEM Rio 2026", "tier": "big_event", "placement": "2nd", "rating": 1.18, "maps": 15 },
-      { "event": "BLAST Open Fall 2026", "tier": "elite", "placement": "3rd-4th", "rating": 1.17, "maps": 12 },
+      { "event": "BLAST Open Porto 2026", "tier": "elite", "placement": "3rd-4th", "rating": 1.17, "maps": 12 },
       { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "5th-8th", "rating": 1.14, "maps": 12 }
     ],
     "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
-  },
-  {
-    "id": "yekindar",
-    "nickname": "YEKINDAR",
-    "realName": "Mareks Gaļinskis",
-    "countryCode": "LV",
-    "countryName": "拉脱维亚",
-    "age": 27,
-    "team": "FURIA",
-    "teamTag": "FUR",
-    "teamColor": "#14b8a6",
-    "role": "Entry Fragger",
-    "photoUrl": "https://liquipedia.net/commons/images/5/50/YEKINDAR_at_BLAST_Open_Spring_2026.jpg",
-    "hltvProfileUrl": "https://www.hltv.org/player/13776/yekindar",
-    "stats": {
-      "rating21": 1.14,
-      "dpr": 0.67,
-      "kast": 73.8,
-      "impact": 1.25,
-      "adr": 83.1,
-      "kpr": 0.75,
-      "kdRatio": 1.12,
-      "headshotPct": 58.6,
-      "mapsPlayed": 154,
-      "bigEventMaps": 138,
-      "bigEventRating": 1.14,
-      "majorRating": 1.15,
-      "arenaPlayoffRating": 1.15,
-      "vsTop5Rating": 1.10,
-      "vsTop10Rating": 1.12,
-      "vsTop20Rating": 1.14,
-      "mapsAbove100Pct": 72.1,
-      "mapsAbove115Pct": 46.4,
-      "openingKillRating": 1.24,
-      "clutchesWon": 28
-    },
-    "mvps": [],
-    "evps": [
-      { "event": "BLAST Rivals Fall 2026", "tier": "elite", "rating": 1.20 },
-      { "event": "IEM Cologne Major 2026", "tier": "major", "rating": 1.17 },
-      { "event": "BLAST Open Spring 2026", "tier": "elite", "rating": 1.17 }
-    ],
-    "notableEvents": [
-      { "event": "BLAST Rivals Fall 2026", "tier": "elite", "placement": "1st", "rating": 1.20, "maps": 12 },
-      { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "2nd", "rating": 1.17, "maps": 17 },
-      { "event": "IEM Kraków 2026", "tier": "super_elite", "placement": "3rd-4th", "rating": 1.13, "maps": 13 },
-      { "event": "PGL Major Singapore 2026", "tier": "major", "placement": "Playoffs", "rating": 1.14, "maps": 10 }
-    ],
-    "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
-  },
-  {
-    "id": "niko",
-    "nickname": "NiKo",
-    "realName": "Nikola Kovač",
-    "countryCode": "BA",
-    "countryName": "波黑",
-    "age": 29,
-    "team": "Team Falcons",
-    "teamTag": "FLC",
-    "teamColor": "#10b981",
-    "role": "Star Rifler",
-    "photoUrl": "https://liquipedia.net/commons/images/1/19/NiKo_at_BLAST_Open_Spring_2026.jpg",
-    "hltvProfileUrl": "https://www.hltv.org/player/3741/niko",
-    "stats": {
-      "rating21": 1.15,
-      "dpr": 0.64,
-      "kast": 73.9,
-      "impact": 1.22,
-      "adr": 83.8,
-      "kpr": 0.75,
-      "kdRatio": 1.17,
-      "headshotPct": 54.4,
-      "mapsPlayed": 152,
-      "bigEventMaps": 138,
-      "bigEventRating": 1.15,
-      "majorRating": 1.17,
-      "arenaPlayoffRating": 1.16,
-      "vsTop5Rating": 1.10,
-      "vsTop10Rating": 1.13,
-      "vsTop20Rating": 1.15,
-      "mapsAbove100Pct": 72.8,
-      "mapsAbove115Pct": 47.8,
-      "openingKillRating": 1.16,
-      "clutchesWon": 34
-    },
-    "mvps": [],
-    "evps": [
-      { "event": "IEM Cologne Major 2026", "tier": "major", "rating": 1.20 },
-      { "event": "BLAST Bounty Winter 2026", "tier": "elite", "rating": 1.18 }
-    ],
-    "notableEvents": [
-      { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "1st", "rating": 1.20, "maps": 17 },
-      { "event": "BLAST Bounty Winter 2026", "tier": "elite", "placement": "1st", "rating": 1.18, "maps": 11 },
-      { "event": "IEM Kraków 2026", "tier": "super_elite", "placement": "3rd-4th", "rating": 1.14, "maps": 13 },
-      { "event": "PGL Major Singapore 2026", "tier": "major", "placement": "Playoffs", "rating": 1.15, "maps": 10 }
-    ],
-    "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
+    "updatedAt": "2026-12-13T00:00:00Z"
   },
   {
     "id": "twistzz",
@@ -936,7 +1195,9 @@
     "photoUrl": "https://liquipedia.net/commons/images/2/25/Twistzz_at_BLAST_Rivals_Spring_2026.jpg",
     "hltvProfileUrl": "https://www.hltv.org/player/10394/twistzz",
     "stats": {
+      "rating30": 1.14,
       "rating21": 1.14,
+      "roundSwing": 1.24,
       "dpr": 0.63,
       "kast": 74.8,
       "impact": 1.15,
@@ -959,17 +1220,17 @@
     },
     "mvps": [],
     "evps": [
-      { "event": "BLAST Rivals Spring 2026", "tier": "elite", "rating": 1.19 },
+      { "event": "BLAST Rivals 2026 Season 1", "tier": "elite", "rating": 1.19 },
       { "event": "IEM Kraków 2026", "tier": "super_elite", "rating": 1.16 }
     ],
     "notableEvents": [
-      { "event": "BLAST Rivals Spring 2026", "tier": "elite", "placement": "2nd", "rating": 1.19, "maps": 13 },
+      { "event": "BLAST Rivals 2026 Season 1", "tier": "elite", "placement": "2nd", "rating": 1.19, "maps": 13 },
       { "event": "IEM Kraków 2026", "tier": "super_elite", "placement": "5th-6th", "rating": 1.16, "maps": 11 },
       { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "5th-8th", "rating": 1.15, "maps": 12 },
       { "event": "ESL Pro League Season 24", "tier": "elite", "placement": "5th-8th", "rating": 1.14, "maps": 13 }
     ],
     "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
+    "updatedAt": "2026-12-13T00:00:00Z"
   },
   {
     "id": "mezii",
@@ -985,7 +1246,9 @@
     "photoUrl": "https://liquipedia.net/commons/images/c/ca/Mezii_at_BLAST_Open_Spring_2026.jpg",
     "hltvProfileUrl": "https://www.hltv.org/player/18462/mezii",
     "stats": {
+      "rating30": 1.12,
       "rating21": 1.12,
+      "roundSwing": 1.02,
       "dpr": 0.60,
       "kast": 76.4,
       "impact": 1.08,
@@ -993,8 +1256,8 @@
       "kpr": 0.70,
       "kdRatio": 1.17,
       "headshotPct": 52.6,
-      "mapsPlayed": 162,
-      "bigEventMaps": 148,
+      "mapsPlayed": 168,
+      "bigEventMaps": 154,
       "bigEventRating": 1.12,
       "majorRating": 1.14,
       "arenaPlayoffRating": 1.14,
@@ -1019,7 +1282,7 @@
       { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "3rd-4th", "rating": 1.14, "maps": 14 }
     ],
     "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
+    "updatedAt": "2026-12-13T00:00:00Z"
   },
   {
     "id": "tn1r",
@@ -1035,7 +1298,9 @@
     "photoUrl": "https://liquipedia.net/commons/images/c/c8/TN1R_at_IEM_Cologne_2026.jpg",
     "hltvProfileUrl": "https://www.hltv.org/player/20535/tn1r",
     "stats": {
+      "rating30": 1.13,
       "rating21": 1.13,
+      "roundSwing": 1.16,
       "dpr": 0.63,
       "kast": 74.5,
       "impact": 1.16,
@@ -1043,8 +1308,8 @@
       "kpr": 0.73,
       "kdRatio": 1.16,
       "headshotPct": 54.6,
-      "mapsPlayed": 152,
-      "bigEventMaps": 136,
+      "mapsPlayed": 156,
+      "bigEventMaps": 140,
       "bigEventRating": 1.12,
       "majorRating": 1.12,
       "arenaPlayoffRating": 1.12,
@@ -1059,15 +1324,15 @@
     "mvps": [],
     "evps": [
       { "event": "Esports World Cup 2026", "tier": "elite", "rating": 1.18 },
-      { "event": "BLAST Open Fall 2026", "tier": "elite", "rating": 1.16 }
+      { "event": "BLAST Open Porto 2026", "tier": "elite", "rating": 1.16 }
     ],
     "notableEvents": [
-      { "event": "Esports World Cup 2026", "tier": "elite", "placement": "1st", "rating": 1.18, "maps": 12 },
-      { "event": "BLAST Open Fall 2026", "tier": "elite", "placement": "1st", "rating": 1.16, "maps": 13 },
-      { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "3rd-4th", "rating": 1.12, "maps": 14 }
+      { "event": "Esports World Cup 2026", "tier": "elite", "placement": "1st", "rating": 1.18, "maps": 17 },
+      { "event": "BLAST Open Porto 2026", "tier": "elite", "placement": "1st", "rating": 1.16, "maps": 13 },
+      { "event": "PGL Astana 2026", "tier": "big_event", "placement": "1st", "rating": 1.15, "maps": 14 }
     ],
     "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
+    "updatedAt": "2026-12-13T00:00:00Z"
   },
   {
     "id": "yuurih",
@@ -1083,7 +1348,9 @@
     "photoUrl": "https://liquipedia.net/commons/images/1/17/Yuurih_at_BLAST_Bounty_Winter_2026.jpg",
     "hltvProfileUrl": "https://www.hltv.org/player/12553/yuurih",
     "stats": {
+      "rating30": 1.12,
       "rating21": 1.12,
+      "roundSwing": 0.96,
       "dpr": 0.62,
       "kast": 75.2,
       "impact": 1.10,
@@ -1091,11 +1358,11 @@
       "kpr": 0.71,
       "kdRatio": 1.15,
       "headshotPct": 49.4,
-      "mapsPlayed": 154,
-      "bigEventMaps": 138,
+      "mapsPlayed": 162,
+      "bigEventMaps": 146,
       "bigEventRating": 1.12,
-      "majorRating": 1.13,
-      "arenaPlayoffRating": 1.12,
+      "majorRating": 1.14,
+      "arenaPlayoffRating": 1.13,
       "vsTop5Rating": 1.07,
       "vsTop10Rating": 1.10,
       "vsTop20Rating": 1.12,
@@ -1106,110 +1373,16 @@
     },
     "mvps": [],
     "evps": [
-      { "event": "BLAST Rivals Fall 2026", "tier": "elite", "rating": 1.17 },
+      { "event": "BLAST Rivals 2026 Season 2", "tier": "elite", "rating": 1.17 },
       { "event": "IEM Cologne Major 2026", "tier": "major", "rating": 1.14 }
     ],
     "notableEvents": [
-      { "event": "BLAST Rivals Fall 2026", "tier": "elite", "placement": "1st", "rating": 1.17, "maps": 12 },
-      { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "2nd", "rating": 1.14, "maps": 17 },
-      { "event": "IEM Kraków 2026", "tier": "super_elite", "placement": "3rd-4th", "rating": 1.12, "maps": 13 }
+      { "event": "BLAST Rivals 2026 Season 2", "tier": "elite", "placement": "1st", "rating": 1.17, "maps": 12 },
+      { "event": "PGL Major Singapore 2026", "tier": "major", "placement": "2nd", "rating": 1.14, "maps": 18 },
+      { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "2nd", "rating": 1.14, "maps": 17 }
     ],
     "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
-  },
-  {
-    "id": "im",
-    "nickname": "iM",
-    "realName": "Mihai Ivan",
-    "countryCode": "RO",
-    "countryName": "罗马尼亚",
-    "age": 27,
-    "team": "Natus Vincere",
-    "teamTag": "NAVI",
-    "teamColor": "#facc15",
-    "role": "Rifler / Entry",
-    "photoUrl": "https://liquipedia.net/commons/images/8/8b/IM_at_BLAST_Open_Spring_2026.jpg",
-    "hltvProfileUrl": "https://www.hltv.org/player/14759/im",
-    "stats": {
-      "rating21": 1.12,
-      "dpr": 0.65,
-      "kast": 73.2,
-      "impact": 1.18,
-      "adr": 80.1,
-      "kpr": 0.74,
-      "kdRatio": 1.14,
-      "headshotPct": 55.4,
-      "mapsPlayed": 138,
-      "bigEventMaps": 122,
-      "bigEventRating": 1.11,
-      "majorRating": 1.11,
-      "arenaPlayoffRating": 1.11,
-      "vsTop5Rating": 1.06,
-      "vsTop10Rating": 1.09,
-      "vsTop20Rating": 1.11,
-      "mapsAbove100Pct": 70.1,
-      "mapsAbove115Pct": 43.5,
-      "openingKillRating": 1.14,
-      "clutchesWon": 28
-    },
-    "mvps": [],
-    "evps": [
-      { "event": "BLAST Open Spring 2026", "tier": "elite", "rating": 1.17 }
-    ],
-    "notableEvents": [
-      { "event": "BLAST Open Spring 2026", "tier": "elite", "placement": "3rd-4th", "rating": 1.17, "maps": 12 },
-      { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "9th-11th", "rating": 1.11, "maps": 10 },
-      { "event": "ESL Pro League Season 24", "tier": "elite", "placement": "5th-8th", "rating": 1.13, "maps": 12 }
-    ],
-    "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
-  },
-  {
-    "id": "b1t",
-    "nickname": "b1t",
-    "realName": "Valeriy Vakhovskiy",
-    "countryCode": "UA",
-    "countryName": "乌克兰",
-    "age": 23,
-    "team": "Natus Vincere",
-    "teamTag": "NAVI",
-    "teamColor": "#facc15",
-    "role": "Rifler / Anchor",
-    "photoUrl": "https://liquipedia.net/commons/images/2/2e/B1t_at_BLAST_Open_Spring_2026.jpg",
-    "hltvProfileUrl": "https://www.hltv.org/player/18987/b1t",
-    "stats": {
-      "rating21": 1.12,
-      "dpr": 0.63,
-      "kast": 73.7,
-      "impact": 1.12,
-      "adr": 78.4,
-      "kpr": 0.73,
-      "kdRatio": 1.16,
-      "headshotPct": 65.1,
-      "mapsPlayed": 138,
-      "bigEventMaps": 122,
-      "bigEventRating": 1.11,
-      "majorRating": 1.12,
-      "arenaPlayoffRating": 1.11,
-      "vsTop5Rating": 1.05,
-      "vsTop10Rating": 1.08,
-      "vsTop20Rating": 1.11,
-      "mapsAbove100Pct": 70.8,
-      "mapsAbove115Pct": 42.9,
-      "openingKillRating": 1.08,
-      "clutchesWon": 33
-    },
-    "mvps": [],
-    "evps": [
-      { "event": "IEM Kraków 2026", "tier": "super_elite", "rating": 1.16 }
-    ],
-    "notableEvents": [
-      { "event": "IEM Kraków 2026", "tier": "super_elite", "placement": "5th-6th", "rating": 1.16, "maps": 11 },
-      { "event": "BLAST Open Spring 2026", "tier": "elite", "placement": "3rd-4th", "rating": 1.13, "maps": 12 },
-      { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "9th-11th", "rating": 1.12, "maps": 10 }
-    ],
-    "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
+    "updatedAt": "2026-12-13T00:00:00Z"
   },
   {
     "id": "heavygod",
@@ -1225,226 +1398,140 @@
     "photoUrl": "https://liquipedia.net/commons/images/e/e1/HeavyGod_at_Stake_Ranked_Episode_1.jpg",
     "hltvProfileUrl": "https://www.hltv.org/player/22005/heavygod",
     "stats": {
+      "rating30": 1.13,
       "rating21": 1.13,
+      "roundSwing": 1.08,
       "dpr": 0.62,
-      "kast": 74.5,
+      "kast": 74.6,
       "impact": 1.12,
       "adr": 79.6,
       "kpr": 0.73,
       "kdRatio": 1.18,
       "headshotPct": 53.2,
-      "mapsPlayed": 136,
-      "bigEventMaps": 116,
+      "mapsPlayed": 144,
+      "bigEventMaps": 124,
       "bigEventRating": 1.12,
-      "majorRating": 1.10,
-      "arenaPlayoffRating": 1.11,
-      "vsTop5Rating": 1.06,
-      "vsTop10Rating": 1.09,
+      "majorRating": 1.15,
+      "arenaPlayoffRating": 1.13,
+      "vsTop5Rating": 1.07,
+      "vsTop10Rating": 1.10,
       "vsTop20Rating": 1.12,
-      "mapsAbove100Pct": 72.1,
-      "mapsAbove115Pct": 42.8,
+      "mapsAbove100Pct": 72.4,
+      "mapsAbove115Pct": 43.2,
       "openingKillRating": 1.07,
-      "clutchesWon": 38
+      "clutchesWon": 39
     },
     "mvps": [],
     "evps": [
-      { "event": "IEM Rio 2026", "tier": "big_event", "rating": 1.17 }
+      { "event": "PGL Major Singapore 2026", "tier": "major", "rating": 1.17 },
+      { "event": "IEM Rio 2026", "tier": "big_event", "rating": 1.16 }
     ],
     "notableEvents": [
-      { "event": "IEM Rio 2026", "tier": "big_event", "placement": "5th-6th", "rating": 1.17, "maps": 11 },
-      { "event": "BLAST Open Fall 2026", "tier": "elite", "placement": "5th-6th", "rating": 1.13, "maps": 11 },
-      { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "9th-11th", "rating": 1.10, "maps": 10 }
+      { "event": "PGL Major Singapore 2026", "tier": "major", "placement": "3rd-4th", "rating": 1.17, "maps": 15 },
+      { "event": "IEM Rio 2026", "tier": "big_event", "placement": "5th-6th", "rating": 1.16, "maps": 11 },
+      { "event": "BLAST Open Porto 2026", "tier": "elite", "placement": "5th-6th", "rating": 1.13, "maps": 11 }
     ],
     "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
+    "updatedAt": "2026-12-13T00:00:00Z"
   },
   {
-    "id": "w0nderful",
-    "nickname": "w0nderful",
-    "realName": "Ihor Zhdanov",
+    "id": "zont1x",
+    "nickname": "zont1x",
+    "realName": "Myroslav Plakhotia",
     "countryCode": "UA",
     "countryName": "乌克兰",
-    "age": 22,
-    "team": "Natus Vincere",
-    "teamTag": "NAVI",
-    "teamColor": "#facc15",
-    "role": "AWPer",
-    "photoUrl": "https://liquipedia.net/commons/images/9/9e/W0nderful_at_BLAST_Open_Spring_2026.jpg",
-    "hltvProfileUrl": "https://www.hltv.org/player/20384/w0nderful",
+    "age": 21,
+    "team": "Team Spirit",
+    "teamTag": "TS",
+    "teamColor": "#38bdf8",
+    "role": "Anchor / Rifler",
+    "photoUrl": "https://liquipedia.net/commons/images/2/24/Zont1x_at_BLAST_Bounty_Winter_2026.jpg",
+    "hltvProfileUrl": "https://www.hltv.org/player/20423/zont1x",
     "stats": {
-      "rating21": 1.12,
-      "dpr": 0.60,
-      "kast": 73.6,
-      "impact": 1.09,
-      "adr": 72.6,
-      "kpr": 0.71,
-      "kdRatio": 1.18,
-      "headshotPct": 34.4,
-      "mapsPlayed": 138,
-      "bigEventMaps": 122,
-      "bigEventRating": 1.11,
-      "majorRating": 1.10,
-      "arenaPlayoffRating": 1.09,
-      "vsTop5Rating": 1.04,
-      "vsTop10Rating": 1.08,
-      "vsTop20Rating": 1.11,
-      "mapsAbove100Pct": 70.2,
-      "mapsAbove115Pct": 41.5,
-      "openingKillRating": 1.11,
-      "clutchesWon": 34
-    },
-    "mvps": [],
-    "evps": [
-      { "event": "ESL Pro League Season 24", "tier": "elite", "rating": 1.15 }
-    ],
-    "notableEvents": [
-      { "event": "ESL Pro League Season 24", "tier": "elite", "placement": "5th-8th", "rating": 1.15, "maps": 12 },
-      { "event": "IEM Kraków 2026", "tier": "super_elite", "placement": "5th-6th", "rating": 1.11, "maps": 11 },
-      { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "9th-11th", "rating": 1.10, "maps": 10 }
-    ],
-    "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
-  },
-  {
-    "id": "jl",
-    "nickname": "jL",
-    "realName": "Justinas Lekavičius",
-    "countryCode": "LT",
-    "countryName": "立陶宛",
-    "age": 27,
-    "team": "Team Vitality",
-    "teamTag": "VIT",
-    "teamColor": "#eab308",
-    "role": "Rifler",
-    "photoUrl": "https://liquipedia.net/commons/images/e/e1/JL_at_BLAST_Open_Fall_2026.jpg",
-    "hltvProfileUrl": "https://www.hltv.org/player/19206/jl",
-    "stats": {
+      "rating30": 1.11,
       "rating21": 1.11,
-      "dpr": 0.64,
-      "kast": 73.8,
-      "impact": 1.14,
-      "adr": 78.6,
-      "kpr": 0.72,
-      "kdRatio": 1.13,
-      "headshotPct": 54.3,
-      "mapsPlayed": 116,
-      "bigEventMaps": 102,
+      "roundSwing": 0.92,
+      "dpr": 0.61,
+      "kast": 75.4,
+      "impact": 1.08,
+      "adr": 77.2,
+      "kpr": 0.70,
+      "kdRatio": 1.15,
+      "headshotPct": 44.8,
+      "mapsPlayed": 160,
+      "bigEventMaps": 146,
       "bigEventRating": 1.11,
       "majorRating": 1.11,
       "arenaPlayoffRating": 1.12,
       "vsTop5Rating": 1.06,
       "vsTop10Rating": 1.09,
       "vsTop20Rating": 1.11,
-      "mapsAbove100Pct": 70.4,
-      "mapsAbove115Pct": 41.2,
-      "openingKillRating": 1.10,
-      "clutchesWon": 31
+      "mapsAbove100Pct": 71.8,
+      "mapsAbove115Pct": 40.4,
+      "openingKillRating": 1.04,
+      "clutchesWon": 38
     },
     "mvps": [],
     "evps": [
-      { "event": "BLAST Open Fall 2026", "tier": "elite", "rating": 1.15 }
+      { "event": "Esports World Cup 2026", "tier": "elite", "rating": 1.15 },
+      { "event": "PGL Astana 2026", "tier": "big_event", "rating": 1.14 }
     ],
     "notableEvents": [
-      { "event": "BLAST Open Fall 2026", "tier": "elite", "placement": "3rd-4th", "rating": 1.15, "maps": 12 },
-      { "event": "IEM Rio 2026", "tier": "big_event", "placement": "1st", "rating": 1.12, "maps": 14 },
-      { "event": "PGL Major Singapore 2026", "tier": "major", "placement": "Playoffs", "rating": 1.11, "maps": 10 }
+      { "event": "Esports World Cup 2026", "tier": "elite", "placement": "1st", "rating": 1.15, "maps": 17 },
+      { "event": "PGL Astana 2026", "tier": "big_event", "placement": "1st", "rating": 1.14, "maps": 14 },
+      { "event": "BLAST Open Porto 2026", "tier": "elite", "placement": "1st", "rating": 1.12, "maps": 13 }
     ],
     "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
+    "updatedAt": "2026-12-13T00:00:00Z"
   },
   {
-    "id": "elige",
-    "nickname": "EliGE",
-    "realName": "Jonathan Jablonowski",
-    "countryCode": "US",
-    "countryName": "美国",
-    "age": 29,
-    "team": "Team Liquid",
-    "teamTag": "TL",
-    "teamColor": "#2563eb",
-    "role": "Entry / Star Rifler",
-    "photoUrl": "https://liquipedia.net/commons/images/6/63/EliGE_at_IEM_Cologne_2026.jpg",
-    "hltvProfileUrl": "https://www.hltv.org/player/8738/elige",
+    "id": "wicadia",
+    "nickname": "Wicadia",
+    "realName": "Ali Haydar Yalçın",
+    "countryCode": "TR",
+    "countryName": "土耳其",
+    "age": 21,
+    "team": "Aurora Gaming",
+    "teamTag": "AUR",
+    "teamColor": "#6366f1",
+    "role": "Entry / Rifler",
+    "photoUrl": "https://liquipedia.net/commons/images/c/cf/Wicadia_at_BLAST_Open_Spring_2026.jpg",
+    "hltvProfileUrl": "https://www.hltv.org/player/21254/wicadia",
     "stats": {
-      "rating21": 1.13,
-      "dpr": 0.67,
-      "kast": 72.6,
-      "impact": 1.23,
-      "adr": 84.2,
-      "kpr": 0.75,
-      "kdRatio": 1.12,
-      "headshotPct": 54.6,
-      "mapsPlayed": 134,
-      "bigEventMaps": 112,
-      "bigEventRating": 1.11,
-      "majorRating": 1.09,
-      "arenaPlayoffRating": 1.08,
-      "vsTop5Rating": 1.04,
-      "vsTop10Rating": 1.07,
-      "vsTop20Rating": 1.11,
-      "mapsAbove100Pct": 69.4,
-      "mapsAbove115Pct": 45.8,
-      "openingKillRating": 1.18,
-      "clutchesWon": 25
-    },
-    "mvps": [],
-    "evps": [
-      { "event": "BLAST Rivals Spring 2026", "tier": "elite", "rating": 1.16 }
-    ],
-    "notableEvents": [
-      { "event": "BLAST Rivals Spring 2026", "tier": "elite", "placement": "3rd-4th", "rating": 1.16, "maps": 11 },
-      { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "9th-11th", "rating": 1.09, "maps": 10 },
-      { "event": "IEM Rio 2026", "tier": "big_event", "placement": "7th-8th", "rating": 1.12, "maps": 9 }
-    ],
-    "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
-  },
-  {
-    "id": "malbsmd",
-    "nickname": "malbsMd",
-    "realName": "Mario Samayoa",
-    "countryCode": "GT",
-    "countryName": "危地马拉",
-    "age": 24,
-    "team": "Team Liquid",
-    "teamTag": "TL",
-    "teamColor": "#2563eb",
-    "role": "Entry Fragger",
-    "photoUrl": "https://liquipedia.net/commons/images/d/d4/MalbsMd_at_BLAST_Open_Spring_2026.jpg",
-    "hltvProfileUrl": "https://www.hltv.org/player/22823/malbsmd",
-    "stats": {
+      "rating30": 1.11,
       "rating21": 1.11,
-      "dpr": 0.68,
-      "kast": 72.0,
-      "impact": 1.21,
-      "adr": 82.1,
-      "kpr": 0.74,
-      "kdRatio": 1.09,
-      "headshotPct": 61.0,
-      "mapsPlayed": 130,
-      "bigEventMaps": 110,
-      "bigEventRating": 1.10,
-      "majorRating": 1.08,
-      "arenaPlayoffRating": 1.08,
-      "vsTop5Rating": 1.03,
-      "vsTop10Rating": 1.07,
-      "vsTop20Rating": 1.10,
-      "mapsAbove100Pct": 68.1,
-      "mapsAbove115Pct": 43.4,
-      "openingKillRating": 1.20,
-      "clutchesWon": 23
+      "roundSwing": 1.04,
+      "dpr": 0.66,
+      "kast": 72.8,
+      "impact": 1.16,
+      "adr": 80.4,
+      "kpr": 0.73,
+      "kdRatio": 1.11,
+      "headshotPct": 58.2,
+      "mapsPlayed": 152,
+      "bigEventMaps": 134,
+      "bigEventRating": 1.11,
+      "majorRating": 1.10,
+      "arenaPlayoffRating": 1.10,
+      "vsTop5Rating": 1.05,
+      "vsTop10Rating": 1.08,
+      "vsTop20Rating": 1.11,
+      "mapsAbove100Pct": 69.8,
+      "mapsAbove115Pct": 42.4,
+      "openingKillRating": 1.14,
+      "clutchesWon": 26
     },
     "mvps": [],
     "evps": [
-      { "event": "BLAST Open Spring 2026", "tier": "elite", "rating": 1.15 }
+      { "event": "IEM Rio 2026", "tier": "big_event", "rating": 1.16 }
     ],
     "notableEvents": [
-      { "event": "BLAST Open Spring 2026", "tier": "elite", "placement": "5th-6th", "rating": 1.15, "maps": 11 },
-      { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "9th-11th", "rating": 1.08, "maps": 10 },
-      { "event": "IEM Rio 2026", "tier": "big_event", "placement": "7th-8th", "rating": 1.10, "maps": 9 }
+      { "event": "IEM Rio 2026", "tier": "big_event", "placement": "2nd", "rating": 1.16, "maps": 15 },
+      { "event": "StarLadder StarSeries Fall 2026", "tier": "big_event", "placement": "2nd", "rating": 1.14, "maps": 14 },
+      { "event": "BLAST Open Porto 2026", "tier": "elite", "placement": "3rd-4th", "rating": 1.11, "maps": 12 }
     ],
     "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
+    "updatedAt": "2026-12-13T00:00:00Z"
   },
   {
     "id": "910",
@@ -1460,7 +1547,9 @@
     "photoUrl": "https://liquipedia.net/commons/images/7/7d/910_at_BLAST_Open_Spring_2026.jpg",
     "hltvProfileUrl": "https://www.hltv.org/player/23157/910",
     "stats": {
+      "rating30": 1.11,
       "rating21": 1.11,
+      "roundSwing": 0.88,
       "dpr": 0.61,
       "kast": 72.9,
       "impact": 1.12,
@@ -1483,14 +1572,14 @@
     },
     "mvps": [],
     "evps": [
-      { "event": "BLAST Open Spring 2026", "tier": "elite", "rating": 1.15 }
+      { "event": "BLAST Open Rotterdam 2026", "tier": "elite", "rating": 1.15 }
     ],
     "notableEvents": [
-      { "event": "BLAST Open Spring 2026", "tier": "elite", "placement": "5th-6th", "rating": 1.15, "maps": 11 },
+      { "event": "BLAST Open Rotterdam 2026", "tier": "elite", "placement": "5th-6th", "rating": 1.15, "maps": 11 },
       { "event": "IEM Cologne Major 2026", "tier": "major", "placement": "9th-11th", "rating": 1.10, "maps": 10 },
-      { "event": "PGL Major Singapore 2026", "tier": "major", "placement": "Group Stage", "rating": 1.10, "maps": 9 }
+      { "event": "PGL Major Singapore 2026", "tier": "major", "placement": "9th-11th", "rating": 1.10, "maps": 10 }
     ],
     "source": "snapshot",
-    "updatedAt": "2026-12-06T00:00:00Z"
+    "updatedAt": "2026-12-13T00:00:00Z"
   }
 ]

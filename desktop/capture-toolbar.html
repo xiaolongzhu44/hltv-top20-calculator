@@ -101,6 +101,24 @@
       .split-select:focus {
         border-color: #f59e0b;
       }
+      .filter-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 26px;
+        padding: 0 8px;
+        border-radius: 6px;
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        background: rgba(16, 185, 129, 0.1);
+        color: #a7f3d0;
+        font-size: 11.5px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .filter-toggle input {
+        accent-color: #10b981;
+        cursor: pointer;
+      }
       .hint {
         font-size: 11.5px;
         color: #94a3b8;
@@ -121,7 +139,7 @@
         background: #131c31;
         color: #cbd5e1;
         white-space: nowrap;
-        max-width: 340px;
+        max-width: 380px;
         overflow: hidden;
         text-overflow: ellipsis;
       }
@@ -170,7 +188,7 @@
         <div class="group">
           <button id="btn-back" class="nav-btn" title="后退">←</button>
           <button id="btn-reload" class="nav-btn" title="刷新页面">↻</button>
-          <button class="preset-btn" data-split="overall">2026 总榜</button>
+          <button class="preset-btn" data-split="overall">2026 大赛总榜 (推荐)</button>
           <button class="preset-btn" data-split="bigEvents">Big Events</button>
           <button class="preset-btn" data-split="majors">Majors</button>
           <button class="preset-btn" data-split="arena">淘汰赛/场馆</button>
@@ -180,7 +198,7 @@
         <div class="group">
           <span class="split-label">写入维度</span>
           <select id="split-select" class="split-select">
-            <option value="overall">总榜 Rating 2.1 (overall)</option>
+            <option value="overall">大赛总榜 Rating 3.0 (overall)</option>
             <option value="bigEvents">大型赛事 (bigEvents)</option>
             <option value="majors">Major 大赛 (majors)</option>
             <option value="arena">淘汰赛/场馆 (arena)</option>
@@ -191,8 +209,12 @@
         </div>
       </div>
       <div class="row">
+        <label class="filter-toggle" title="仅更新一线 Top 30 候选池中的选手，自动跳过二三线刷分选手">
+          <input id="chk-only-existing" type="checkbox" checked />
+          <span>仅更新一线候选池（过滤二线选手）</span>
+        </label>
         <div class="hint">
-          提示：如出现 Cloudflare 人机验证请直接完成，待选手表格显示后点击<strong>「提取当前页数据」</strong>
+          如出现 Cloudflare 验证请直接完成，待表格显示后点击<strong>「提取当前页数据」</strong>
         </div>
         <span id="status-pill" class="status-pill">正在加载 HLTV...</span>
         <button id="btn-extract" class="extract-btn">提取当前页数据</button>
@@ -203,6 +225,7 @@
       const api = window.captureToolbar;
       const presetBtns = Array.from(document.querySelectorAll('.preset-btn'));
       const splitSelect = document.getElementById('split-select');
+      const chkOnlyExisting = document.getElementById('chk-only-existing');
       const statusPill = document.getElementById('status-pill');
       const btnExtract = document.getElementById('btn-extract');
       const btnBack = document.getElementById('btn-back');
@@ -210,6 +233,7 @@
 
       function setStatus(text, tone = '') {
         statusPill.textContent = text;
+        statusPill.title = text;
         statusPill.className = 'status-pill' + (tone ? ' ' + tone : '');
       }
 
@@ -220,6 +244,9 @@
           presetBtns.forEach((btn) => {
             btn.classList.toggle('active', btn.dataset.split === state.split);
           });
+        }
+        if (typeof state.onlyUpdateExisting === 'boolean') {
+          chkOnlyExisting.checked = state.onlyUpdateExisting;
         }
         if (state.statusText) {
           setStatus(state.statusText, state.statusTone || '');
@@ -237,6 +264,10 @@
         api.setSplit(splitSelect.value);
       });
 
+      chkOnlyExisting.addEventListener('change', () => {
+        api.setOnlyUpdateExisting(chkOnlyExisting.checked);
+      });
+
       btnBack.addEventListener('click', () => api.goBack());
       btnReload.addEventListener('click', () => api.reload());
 
@@ -246,7 +277,11 @@
         try {
           const res = await api.extractCurrentPage();
           if (res && res.ok) {
-            setStatus(res.message || `已同步 ${res.count} 名选手数据`, 'ok');
+            const skippedText =
+              typeof res.skippedUnmatchedCount === 'number' && res.skippedUnmatchedCount > 0
+                ? `已更新 ${res.count} 名一线选手，自动过滤 ${res.skippedUnmatchedCount} 名非一线选手`
+                : res.message || `已同步 ${res.count} 名选手数据`;
+            setStatus(skippedText, 'ok');
           } else {
             setStatus((res && res.message) || '提取失败，请确认页面已显示表格', 'err');
           }

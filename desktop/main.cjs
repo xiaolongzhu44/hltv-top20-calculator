@@ -11,13 +11,14 @@ const {
   ipcMain,
 } = require('electron');
 
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const APP_TITLE = 'HLTV Top 20 实时计算引擎';
 const CAPTURE_TITLE = 'HLTV 官方数据实时采集窗口';
 const TOOLBAR_HEIGHT = 76;
 
 const HLTV_PRESET_URLS = {
-  overall: 'https://www.hltv.org/stats/players?startDate=2026-01-01&endDate=2026-12-31',
+  // Default "overall" preset uses BigEvents so unfiltered Tier-2 cups (e.g. s1mple) do not pollute Top 20
+  overall: 'https://www.hltv.org/stats/players?startDate=2026-01-01&endDate=2026-12-31&matchType=BigEvents',
   bigEvents: 'https://www.hltv.org/stats/players?startDate=2026-01-01&endDate=2026-12-31&matchType=BigEvents',
   majors: 'https://www.hltv.org/stats/players?startDate=2026-01-01&endDate=2026-12-31&matchType=Majors',
   arena: 'https://www.hltv.org/stats/players?startDate=2026-01-01&endDate=2026-12-31&matchType=BigEvents&playoffMatchType=PLAYOFFS',
@@ -27,7 +28,7 @@ const HLTV_PRESET_URLS = {
 };
 
 const SPLIT_LABELS = {
-  overall: '2026 总榜',
+  overall: '2026 大赛总榜',
   bigEvents: 'Big Events',
   majors: 'Majors',
   arena: '淘汰赛/场馆',
@@ -159,7 +160,10 @@ function inferSplitFromUrl(rawUrl, fallbackSplit) {
     if (ranking === 'top20') return 'vsTop20';
     if (playoff === 'playoffs') return 'arena';
     if (matchType === 'majors') return 'majors';
-    if (matchType === 'bigevents') return 'bigEvents';
+    // Keep 'overall' when user explicitly chose the BigEvents overall preset
+    if (matchType === 'bigevents' && fallbackSplit !== 'overall') {
+      return 'bigEvents';
+    }
   } catch {
     // Ignore malformed URLs
   }
@@ -253,13 +257,13 @@ function openHltvCaptureWindow(opts = {}) {
     webView,
     state: {
       split: requestedSplit,
+      onlyUpdateExisting: true,
       url: targetUrl,
       statusText: `正在加载 ${SPLIT_LABELS[requestedSplit] || requestedSplit}...`,
       statusTone: '',
     },
   };
 
-  // Keep navigation inside the capture view for HLTV; open non-HLTV popups externally
   webView.webContents.setWindowOpenHandler(({ url }) => {
     try {
       const parsed = new URL(url);
@@ -314,13 +318,14 @@ function openHltvCaptureWindow(opts = {}) {
 
 async function extractCurrentHltvPage() {
   if (!captureCtx || !captureCtx.webView || captureCtx.webView.webContents.isDestroyed()) {
-    return { ok: false, count: 0, message: '采集窗口未打开' };
+    return { ok: false, count: 0, skippedUnmatchedCount: 0, message: '采集窗口未打开' };
   }
   if (!serverHandle) {
-    return { ok: false, count: 0, message: '本地计算引擎未就绪' };
+    return { ok: false, count: 0, skippedUnmatchedCount: 0, message: '本地计算引擎未就绪' };
   }
 
   const targetSplit = captureCtx.state.split || 'overall';
+  const onlyUpdateExisting = captureCtx.state.onlyUpdateExisting !== false;
 
   // Extract visible HLTV stats table rows cleanly from the user-rendered DOM
   const rows = await captureCtx.webView.webContents.executeJavaScript(`
@@ -407,6 +412,7 @@ async function extractCurrentHltvPage() {
     return {
       ok: false,
       count: 0,
+      skippedUnmatchedCount: 0,
       message: '未检测到 HLTV 选手表格，请确认验证已通过且页面已加载完成',
     };
   }
@@ -418,6 +424,7 @@ async function extractCurrentHltvPage() {
       format: 'hltv-rows',
       targetSplit,
       mode: 'merge',
+      onlyUpdateExisting,
       payload: rows,
     }),
   });
@@ -427,6 +434,7 @@ async function extractCurrentHltvPage() {
     return {
       ok: false,
       count: 0,
+      skippedUnmatchedCount: 0,
       message: data.error || data.message || `导入失败 (HTTP ${resp.status})`,
     };
   }
@@ -435,22 +443,28 @@ async function extractCurrentHltvPage() {
     typeof data.importedCount === 'number'
       ? data.importedCount
       : rows.length;
+  const skippedUnmatchedCount =
+    typeof data.skippedUnmatchedCount === 'number'
+      ? data.skippedUnmatchedCount
+      : 0;
   const splitLabel = SPLIT_LABELS[targetSplit] || targetSplit;
   const message =
-    data.message ||
-    `已采集 ${count} 条 ${splitLabel} 数据并实时更新排行榜`;
+    skippedUnmatchedCount > 0
+      ? `已更新 ${count} 名一线选手（${splitLabel}），自动过滤 ${skippedUnmatchedCount} 名非一线选手`
+      : data.message || `已采集 ${count} 条 ${splitLabel} 数据并实时更新排行榜`;
 
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('hltv-captured', {
       split: targetSplit,
       count,
+      skippedUnmatchedCount,
       message,
       players: data.players || [],
       dataSource: data.dataSource,
     });
   }
 
-  return { ok: true, count, message };
+  return { ok: true, count, skippedUnmatchedCount, message };
 }
 
 function registerIpcHandlers() {
@@ -459,7 +473,9 @@ function registerIpcHandlers() {
   });
 
   ipcMain.handle('hltv-capture:get-state', () => {
-    return captureCtx ? captureCtx.state : { split: 'overall', statusText: '' };
+    return captureCtx
+      ? captureCtx.state
+      : { split: 'overall', onlyUpdateExisting: true, statusText: '' };
   });
 
   ipcMain.handle('hltv-capture:navigate-preset', (_event, split) => {
@@ -481,6 +497,19 @@ function registerIpcHandlers() {
       split,
       statusText: `目标写入维度已切换为：${SPLIT_LABELS[split]}`,
       statusTone: '',
+    });
+    return { ok: true };
+  });
+
+  ipcMain.handle('hltv-capture:set-only-existing', (_event, enabled) => {
+    if (!captureCtx) return { ok: false };
+    const onlyUpdateExisting = Boolean(enabled);
+    pushCaptureState({
+      onlyUpdateExisting,
+      statusText: onlyUpdateExisting
+        ? '已开启一线候选池过滤（自动跳过二三线选手）'
+        : '已关闭过滤：将导入页面全部选手（受大赛地图门槛限制）',
+      statusTone: onlyUpdateExisting ? '' : 'warn',
     });
     return { ok: true };
   });
@@ -590,6 +619,22 @@ async function runSmokeCheck(win, handle) {
     const healthResp = await fetch(`${handle.url}/api/health`);
     const healthJson = await healthResp.json();
 
+    const playersResp = await fetch(`${handle.url}/api/players`);
+    const playersPayload = await playersResp.json();
+    const players = Array.isArray(playersPayload)
+      ? playersPayload
+      : Array.isArray(playersPayload.players)
+        ? playersPayload.players
+        : [];
+
+    const zywoo = players.find((p) => String(p.nickname || '').toLowerCase() === 'zywoo');
+    const donk = players.find((p) => String(p.nickname || '').toLowerCase() === 'donk');
+    const hasS1mple = players.some((p) => String(p.nickname || '').toLowerCase() === 's1mple');
+
+    const zywooMvps = zywoo && Array.isArray(zywoo.mvps) ? zywoo.mvps.length : -1;
+    const donkMvps = donk && Array.isArray(donk.mvps) ? donk.mvps.length : -1;
+    const snapshotVersion = healthJson?.dataSource?.snapshotVersion || '';
+
     const domSummary = await win.webContents.executeJavaScript(`
       (() => {
         const root = document.getElementById('root');
@@ -602,6 +647,8 @@ async function runSmokeCheck(win, handle) {
           hasZywOo: text.includes('ZywOo'),
           hasDonk: text.includes('donk'),
           has2026: text.includes('2026'),
+          hasRating30: text.includes('Rating 3.0') || text.includes('R3.0'),
+          hasS1mpleInDom: /\\bs1mple\\b/i.test(text),
           hasSvgRadar: document.querySelectorAll('svg').length > 0,
           desktopBridge: bridge
             ? {
@@ -622,14 +669,27 @@ async function runSmokeCheck(win, handle) {
       domSummary.desktopBridge.hasOpenHltvCapture &&
       domSummary.desktopBridge.hasOnHltvCaptured;
 
+    const dataAudit = {
+      snapshotVersion,
+      zywooMvps,
+      donkMvps,
+      hasS1mple,
+    };
+
     const ok =
       healthResp.status === 200 &&
       healthJson.status === 'ok' &&
       healthJson.playerCount >= 20 &&
+      snapshotVersion === '2026-12-13-r30' &&
+      zywooMvps === 6 &&
+      donkMvps === 3 &&
+      !hasS1mple &&
       domSummary.rootChildren > 0 &&
       domSummary.hasZywOo &&
       domSummary.hasDonk &&
       domSummary.has2026 &&
+      domSummary.hasRating30 &&
+      !domSummary.hasS1mpleInDom &&
       domSummary.hasSvgRadar &&
       bridgeOk;
 
@@ -640,6 +700,7 @@ async function runSmokeCheck(win, handle) {
       serverUrl: handle.url,
       port: handle.port,
       health: healthJson,
+      dataAudit,
       dom: domSummary,
       elapsedMs: Date.now() - startTime,
     });

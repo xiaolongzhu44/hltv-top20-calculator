@@ -61,40 +61,42 @@ interface SyncImportModalProps {
 const SAMPLE_JSON = JSON.stringify(
   [
     {
-      id: 's1mple-custom',
-      nickname: 's1mple',
-      realName: 'Oleksandr Kostyliev',
-      countryCode: 'UA',
-      countryName: '乌克兰',
-      age: 29,
-      team: 'NAVI Legends',
-      teamTag: 'NAVI',
-      teamColor: '#facc15',
+      id: 'zywoo',
+      nickname: 'ZywOo',
+      realName: 'Mathieu Herbaut',
+      countryCode: 'FR',
+      countryName: '法国',
+      age: 26,
+      team: 'Team Vitality',
+      teamTag: 'VIT',
+      teamColor: '#eab308',
       role: 'AWPer',
       stats: {
-        rating21: 1.29,
-        dpr: 0.59,
-        kast: 75.8,
-        impact: 1.36,
-        adr: 86.4,
-        kpr: 0.84,
-        kdRatio: 1.42,
-        headshotPct: 41.2,
-        mapsPlayed: 112,
-        bigEventMaps: 88,
-        bigEventRating: 1.28,
-        majorRating: 1.31,
-        arenaPlayoffRating: 1.3,
-        vsTop5Rating: 1.24,
-        vsTop10Rating: 1.26,
-        vsTop20Rating: 1.28,
-        mapsAbove100Pct: 81.2,
-        mapsAbove115Pct: 62.5,
-        openingKillRating: 1.25,
-        clutchesWon: 58,
+        rating30: 1.36,
+        rating21: 1.36,
+        roundSwing: 3.18,
+        dpr: 0.58,
+        kast: 77.2,
+        impact: 1.4,
+        adr: 88.2,
+        kpr: 0.85,
+        kdRatio: 1.46,
+        headshotPct: 43.2,
+        mapsPlayed: 144,
+        bigEventMaps: 122,
+        bigEventRating: 1.36,
+        majorRating: 1.34,
+        arenaPlayoffRating: 1.35,
+        vsTop5Rating: 1.3,
+        vsTop10Rating: 1.33,
+        vsTop20Rating: 1.35,
+        mapsAbove100Pct: 84.5,
+        mapsAbove115Pct: 68.0,
+        openingKillRating: 1.27,
+        clutchesWon: 66,
       },
-      mvps: [{ event: 'IEM Katowice (Custom)', tier: 'super_elite', rating: 1.34 }],
-      evps: [{ event: 'Major Championship (Custom)', tier: 'major', rating: 1.29 }],
+      mvps: [],
+      evps: [],
       notableEvents: [],
     },
   ],
@@ -102,8 +104,8 @@ const SAMPLE_JSON = JSON.stringify(
   2,
 );
 
-const SAMPLE_CSV = `nickname,team,teamTag,countryCode,rating21,bigEventRating,majorRating,arenaPlayoffRating,vsTop5Rating,vsTop10Rating,impact,adr,kast,dpr,mapsPlayed,bigEventMaps
-customStar,FaZe Clan,FaZe,EU,1.24,1.23,1.26,1.25,1.19,1.21,1.29,85.2,74.8,0.63,115,92`;
+const SAMPLE_CSV = `nickname,team,teamTag,countryCode,rating30,roundSwing,bigEventRating,majorRating,arenaPlayoffRating,vsTop5Rating,vsTop10Rating,adr,kast,dpr,mapsPlayed,bigEventMaps
+ropz,Team Vitality,VIT,EE,1.21,2.05,1.21,1.23,1.24,1.18,1.2,80.4,75.6,0.61,138,118`;
 
 const SAMPLE_HTML = `<table class="stats-table">
   <tbody>
@@ -153,6 +155,7 @@ export const SyncImportModal: React.FC<SyncImportModalProps> = ({
   // Tab 3 (Bookmarklet) state
   const [bookmarkletSplit, setBookmarkletSplit] =
     useState<ImportTargetSplit>('overall');
+  const [bookmarkletOnlyExisting, setBookmarkletOnlyExisting] = useState(true);
   const [copiedScript, setCopiedScript] = useState(false);
   const bookmarkletAnchorRef = useRef<HTMLAnchorElement | null>(null);
 
@@ -162,6 +165,7 @@ export const SyncImportModal: React.FC<SyncImportModalProps> = ({
   >('auto');
   const [mode, setMode] = useState<'merge' | 'replace'>('merge');
   const [targetSplit, setTargetSplit] = useState<ImportTargetSplit>('overall');
+  const [onlyUpdateExisting, setOnlyUpdateExisting] = useState(true);
   const [payload, setPayload] = useState('');
   const [isImporting, setIsImporting] = useState(false);
   const [importFeedback, setImportFeedback] = useState<{
@@ -188,13 +192,23 @@ export const SyncImportModal: React.FC<SyncImportModalProps> = ({
   }, []);
 
   const extractorScript = useMemo(
-    () => buildHltvExtractorScript(bookmarkletSplit, importEndpoint),
-    [bookmarkletSplit, importEndpoint],
+    () =>
+      buildHltvExtractorScript(
+        bookmarkletSplit,
+        importEndpoint,
+        bookmarkletOnlyExisting,
+      ),
+    [bookmarkletSplit, importEndpoint, bookmarkletOnlyExisting],
   );
 
   const bookmarkletHref = useMemo(
-    () => buildBookmarkletHref(bookmarkletSplit, importEndpoint),
-    [bookmarkletSplit, importEndpoint],
+    () =>
+      buildBookmarkletHref(
+        bookmarkletSplit,
+        importEndpoint,
+        bookmarkletOnlyExisting,
+      ),
+    [bookmarkletSplit, importEndpoint, bookmarkletOnlyExisting],
   );
 
   // Set javascript: href imperatively to avoid React 18 console warning
@@ -236,11 +250,20 @@ export const SyncImportModal: React.FC<SyncImportModalProps> = ({
         format,
         mode,
         targetSplit,
+        onlyUpdateExisting: mode === 'merge' ? onlyUpdateExisting : false,
         payload,
       });
+      const skippedText =
+        res.skippedUnmatchedCount && res.skippedUnmatchedCount > 0
+          ? `，自动过滤 ${res.skippedUnmatchedCount} 名非一线选手${
+              res.skippedSampleNames?.length
+                ? ` (${res.skippedSampleNames.slice(0, 4).join(', ')}${res.skippedUnmatchedCount > 4 ? ' 等' : ''})`
+                : ''
+            }`
+          : '';
       setImportFeedback({
         type: 'success',
-        text: `${res.message}（识别格式: ${res.formatDetected.toUpperCase()}，目标维度: ${SPLIT_LABEL_MAP[res.targetSplit] ?? res.targetSplit}，更新 ${res.importedCount} 人，当前共 ${res.totalPlayers} 人）`,
+        text: `已更新 ${res.importedCount} 名一线选手${skippedText}（识别格式: ${res.formatDetected.toUpperCase()}，目标维度: ${SPLIT_LABEL_MAP[res.targetSplit] ?? res.targetSplit}，当前共 ${res.totalPlayers} 人）`,
       });
     } catch (err) {
       setImportFeedback({
@@ -299,10 +322,10 @@ export const SyncImportModal: React.FC<SyncImportModalProps> = ({
             </div>
             <div>
               <h2 className="text-sm font-bold text-slate-100">
-                HLTV 实时数据中心 (v1.1 四方案全支持)
+                HLTV 实时数据中心 (v1.2 · Rating 3.0 四方案全支持)
               </h2>
               <p className="text-[11px] text-slate-400">
-                100% 合规实时更新：桌面端采集窗口 · Valve VRS 官方阵容 · 浏览器书签脚本 · 多维度手动导入
+                100% 合规实时更新：桌面端大赛采集 · Valve VRS 官方阵容 · 浏览器书签脚本 · 一线池多维度导入
               </p>
             </div>
           </div>
@@ -360,7 +383,7 @@ export const SyncImportModal: React.FC<SyncImportModalProps> = ({
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                   <div className="space-y-1">
                     <div className="font-bold text-emerald-200">
-                      桌面端实时采集窗口已就绪 (Electron v{window.hltvDesktop?.version ?? '1.1.0'})
+                      桌面端实时采集窗口已就绪 (Electron v{window.hltvDesktop?.version ?? '1.2.0'})
                     </div>
                     <p className="text-[11px] text-emerald-100/85 leading-relaxed">
                       点击下方任意 2026 维度按钮将打开真实的 HLTV 可见浏览器窗口。若出现 Cloudflare 验证请直接手动勾选，待表格显示后点击顶部「提取当前页数据」，主界面将自动合并并实时重算 Top 20！
@@ -376,7 +399,7 @@ export const SyncImportModal: React.FC<SyncImportModalProps> = ({
                         当前处于 Web 浏览器模式 — 桌面端采集窗口仅在 Windows `.exe` 应用内可用
                       </div>
                       <p className="text-[11px] text-amber-100/85 leading-relaxed">
-                        使用独立打包版 <code className="px-1 py-0.5 rounded bg-black/30">HLTV-Top20-Calculator-1.1.0.exe</code> 可一键打开内置可见 HLTV 窗口直接采集；在浏览器中，推荐直接使用「方案 2：Valve VRS 自动同步」或「方案 3：浏览器一键书签脚本」！
+                        使用独立打包版 <code className="px-1 py-0.5 rounded bg-black/30">HLTV-Top20-Calculator-1.2.0.exe</code> 可一键打开内置可见 HLTV 窗口直接采集（默认 Big Events 过滤二三线刷分）；在浏览器中，推荐直接使用「方案 2：Valve VRS 自动同步」或「方案 3：浏览器一键书签脚本」！
                       </p>
                     </div>
                   </div>
@@ -668,6 +691,19 @@ export const SyncImportModal: React.FC<SyncImportModalProps> = ({
                   ))}
                 </div>
 
+                {/* Tier-1 filter toggle for Bookmarklet */}
+                <label className="flex items-center gap-2 text-xs text-slate-200 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={bookmarkletOnlyExisting}
+                    onChange={(e) => setBookmarkletOnlyExisting(e.target.checked)}
+                    className="w-3.5 h-3.5 rounded border-slate-600 bg-[#0b1120] accent-sky-400"
+                  />
+                  <span>
+                    仅更新一线 Top 30 候选池（自动过滤二三线刷分选手）
+                  </span>
+                </label>
+
                 {/* Draggable Bookmarklet + Copy Script Button */}
                 <div className="rounded-xl bg-[#0b1120] border border-sky-500/35 p-4 flex flex-wrap items-center justify-between gap-3">
                   <div className="space-y-1">
@@ -866,6 +902,21 @@ export const SyncImportModal: React.FC<SyncImportModalProps> = ({
                   </div>
                 </div>
               </div>
+
+              {/* Tier-1 candidate pool protection toggle */}
+              {mode === 'merge' && (
+                <label className="flex items-center gap-2 rounded-xl bg-[#111827] border border-emerald-500/30 px-3.5 py-2.5 text-xs text-slate-200 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={onlyUpdateExisting}
+                    onChange={(e) => setOnlyUpdateExisting(e.target.checked)}
+                    className="w-3.5 h-3.5 rounded border-slate-600 bg-[#0b1120] accent-emerald-400"
+                  />
+                  <span className="font-medium">
+                    仅更新一线 Top 30 候选池（自动过滤二三线刷分选手）
+                  </span>
+                </label>
+              )}
 
               <textarea
                 value={payload}

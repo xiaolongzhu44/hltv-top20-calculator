@@ -7,6 +7,7 @@ import type {
 export interface HltvCapturedEventPayload {
   split: ImportTargetSplit;
   count: number;
+  skippedUnmatchedCount?: number;
   message: string;
   players: PlayerRecord[];
   dataSource: DataSourceStatus;

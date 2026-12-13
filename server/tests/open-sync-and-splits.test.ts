@@ -15,6 +15,7 @@ import {
 import { startServer } from '../src/index';
 import {
   applyVrsToPlayers,
+  extractLatestVrsFilenameFromHtml,
   parseValveVrsMarkdown,
   syncFromOpenSources,
 } from '../src/openSync';
@@ -81,6 +82,20 @@ function makeMockPlayer(
 }
 
 describe('Valve VRS & Liquipedia Open Sync', () => {
+  it('extracts the latest standings_global_*.md filename from GitHub directory HTML fallback', () => {
+    const sampleTreeHtml = `
+      <script type="application/json">{"items":[
+        {"name":"standings_global_2026_10_05.md"},
+        {"name":"standings_global_2026_12_07.md"},
+        {"name":"standings_global_2026_11_02.md"}
+      ]}</script>
+    `;
+    expect(extractLatestVrsFilenameFromHtml(sampleTreeHtml)).toBe(
+      'standings_global_2026_12_07.md',
+    );
+    expect(extractLatestVrsFilenameFromHtml('<html>no files</html>')).toBeNull();
+  });
+
   it('parses Valve VRS markdown standings and rosters accurately', () => {
     const { teams, playerToTeam } = parseValveVrsMarkdown(SAMPLE_VRS_MARKDOWN);
     expect(teams).toHaveLength(4);

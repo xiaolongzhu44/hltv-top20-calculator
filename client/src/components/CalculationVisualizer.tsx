@@ -55,11 +55,19 @@ export const CalculationVisualizer: React.FC<CalculationVisualizerProps> = ({
             <Calculator className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-slate-100">
-              Top 20 五步实时计算过程拆解
-            </h2>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-sm font-bold text-slate-100">
+                Top 20 五步实时计算过程拆解
+              </h2>
+              <span
+                className="px-2 py-0.5 rounded text-[10px] font-semibold bg-sky-500/12 text-sky-300 border border-sky-500/30 cursor-help"
+                title="HLTV 官方当前为 Rating 3.0（含 2026 校准与 Round Swing，尚未单独命名 3.1）"
+              >
+                HLTV Rating 3.0 + Round Swing
+              </span>
+            </div>
             <p className="text-[11px] text-slate-400">
-              基于 {eligiblePlayers} 名合格选手池 Z-Score 标准化与权重加权 · 每步精确可验算
+              基于 {eligiblePlayers} 名合格一线选手池 Z-Score 标准化与权重加权 · 每步精确可验算
             </p>
           </div>
         </div>

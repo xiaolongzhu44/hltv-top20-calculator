@@ -8,6 +8,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  DEFAULT_FILTERS,
   DEFAULT_WEIGHTS,
   WEIGHT_PRESETS,
   calculateTop20,
@@ -67,7 +68,9 @@ export default function App() {
   const [activePreset, setActivePreset] = useState<WeightPresetId | 'custom'>(
     'hltv-official',
   );
-  const [minBigEventMaps, setMinBigEventMaps] = useState<number>(0);
+  const [minBigEventMaps, setMinBigEventMaps] = useState<number>(
+    DEFAULT_FILTERS.minBigEventMaps ?? 30,
+  );
   const [overrides, setOverrides] = useState<Record<string, PlayerOverride>>({});
 
   // UI selections & modals
@@ -125,12 +128,16 @@ export default function App() {
         setDataSource(payload.dataSource);
       }
       const splitLabel = SPLIT_LABEL_MAP[payload.split] ?? payload.split;
+      const skippedNote =
+        payload.skippedUnmatchedCount && payload.skippedUnmatchedCount > 0
+          ? `，自动过滤 ${payload.skippedUnmatchedCount} 名非一线选手`
+          : '';
       setToast({
         kind: 'success',
-        title: `HLTV 实时采集成功 (${splitLabel} · ${payload.count} 人)`,
+        title: `HLTV 实时采集成功 (${splitLabel} · 更新 ${payload.count} 人)`,
         detail:
           payload.message ||
-          `已从 HLTV 页面提取 ${payload.count} 条选手数据并实时重算 Top 20 榜单与雷达图。`,
+          `已更新 ${payload.count} 名一线选手${skippedNote}并实时重算 Top 20 榜单与雷达图。`,
       });
     });
 
@@ -208,7 +215,7 @@ export default function App() {
   const handleResetDefault = () => {
     setWeights({ ...DEFAULT_WEIGHTS });
     setActivePreset('hltv-official');
-    setMinBigEventMaps(0);
+    setMinBigEventMaps(DEFAULT_FILTERS.minBigEventMaps ?? 30);
   };
 
   const handleToggleCompare = (id: string) => {
@@ -351,10 +358,14 @@ export default function App() {
     const res = await importPlayersData(req);
     setPlayers(res.players);
     setDataSource(res.dataSource);
+    const skippedText =
+      res.skippedUnmatchedCount && res.skippedUnmatchedCount > 0
+        ? `，自动过滤 ${res.skippedUnmatchedCount} 名非一线选手`
+        : '';
     setToast({
       kind: 'success',
-      title: `自定义数据导入成功 (${SPLIT_LABEL_MAP[res.targetSplit] ?? res.targetSplit})`,
-      detail: `${res.message}，Top 20 排名与雷达图已实时更新。`,
+      title: `数据导入成功 (${SPLIT_LABEL_MAP[res.targetSplit] ?? res.targetSplit})`,
+      detail: `已更新 ${res.importedCount} 名一线选手${skippedText}，Top 20 排名与雷达图已实时更新。`,
     });
     return res;
   };
@@ -368,9 +379,9 @@ export default function App() {
       setOverrides({});
       setLastOpenSyncResult(null);
       setToast({
-        kind: 'info',
-        title: '已恢复 2026 官方基线快照',
-        detail: `已重新加载 ${res.players.length} 名选手基线数据并清除本地持久化覆盖。`,
+        kind: 'success',
+        title: '已恢复 2026-12-13 最新基线快照（ZywOo 6 MVP / donk 3 MVP）',
+        detail: `已重新加载 ${res.players.length} 名一线选手基线数据并清除本地持久化覆盖。`,
       });
     } catch (err) {
       setToast({
@@ -394,9 +405,11 @@ export default function App() {
         eligibleCount={calcResult.rankedPlayers.length}
         isDesktop={isDesktop}
         isSyncingOpen={isSyncingOpen}
+        isResetting={isResetting}
         showWeightTuner={showWeightTuner}
         overrideCount={overrideCount}
         onSyncOpen={() => void handleSyncOpen()}
+        onResetSnapshot={() => void handleResetSnapshot()}
         onOpenDesktopCapture={() => void handleOpenDesktopCapture()}
         onOpenDataCenter={() => {
           setDataCenterTab(isDesktop ? 'capture' : 'open_sync');

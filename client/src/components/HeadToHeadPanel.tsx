@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowLeftRight, GitCompare, Trophy, X } from 'lucide-react';
+import { formatRoundSwing, getRating30, getRoundSwing } from '@shared/scoring';
 import type { HeadToHeadComparison } from '@shared/types';
 import { PlayerAvatar } from './PlayerAvatar';
 import { formatScore, formatSigned } from '../utils/format';
@@ -82,7 +83,8 @@ export const HeadToHeadPanel: React.FC<HeadToHeadPanelProps> = ({
                 </span>
               </div>
               <div className="text-[11px] text-slate-400 mt-0.5 tabular-nums">
-                R2.1 {playerA.player.stats.rating21.toFixed(2)} ·{' '}
+                R3.0 {getRating30(playerA.player.stats).toFixed(2)} · RS{' '}
+                {formatRoundSwing(getRoundSwing(playerA.player.stats))} ·{' '}
                 {playerA.player.mvps.length} MVP / {playerA.player.evps.length}{' '}
                 EVP
               </div>
@@ -137,7 +139,8 @@ export const HeadToHeadPanel: React.FC<HeadToHeadPanelProps> = ({
                 </span>
               </div>
               <div className="text-[11px] text-slate-400 mt-0.5 tabular-nums">
-                R2.1 {playerB.player.stats.rating21.toFixed(2)} ·{' '}
+                R3.0 {getRating30(playerB.player.stats).toFixed(2)} · RS{' '}
+                {formatRoundSwing(getRoundSwing(playerB.player.stats))} ·{' '}
                 {playerB.player.mvps.length} MVP / {playerB.player.evps.length}{' '}
                 EVP
               </div>

@@ -7,6 +7,7 @@ import {
   Star,
   Trophy,
 } from 'lucide-react';
+import { formatRoundSwing, getRating30, getRoundSwing } from '@shared/scoring';
 import type { RankedPlayer } from '@shared/types';
 import { PlayerAvatar } from './PlayerAvatar';
 import { TIER_LABELS, formatPct, formatRating, formatScore } from '../utils/format';
@@ -28,14 +29,26 @@ export const PlayerHeroBanner: React.FC<PlayerHeroBannerProps> = ({
 }) => {
   const { player } = rankedPlayer;
   const s = player.stats;
+  const r30 = getRating30(s);
+  const rs = getRoundSwing(s);
 
   const kpis = [
-    { label: 'Rating 2.1', value: formatRating(s.rating21), accent: 'text-sky-300' },
+    {
+      label: 'Rating 3.0',
+      value: formatRating(r30),
+      accent: 'text-sky-300',
+      tooltip: 'HLTV 官方当前为 Rating 3.0（含 2026 校准与 Round Swing，尚未单独命名 3.1）',
+    },
+    {
+      label: 'Round Swing (RS)',
+      value: formatRoundSwing(rs),
+      accent: rs >= 0 ? 'text-emerald-300' : 'text-rose-300',
+      tooltip: 'Rating 3.0 核心子指标：每回合动作带来的胜率增量（取代旧版 Impact）',
+    },
     { label: 'Big Event', value: formatRating(s.bigEventRating), accent: 'text-indigo-300' },
     { label: 'Major', value: formatRating(s.majorRating), accent: 'text-amber-300' },
     { label: '淘汰赛/场馆', value: formatRating(s.arenaPlayoffRating), accent: 'text-purple-300' },
-    { label: 'vs Top 5', value: formatRating(s.vsTop5Rating), accent: 'text-emerald-300' },
-    { label: 'ADR / KAST', value: `${s.adr.toFixed(1)} / ${formatPct(s.kast, 1)}`, accent: 'text-slate-100' },
+    { label: 'vs Top 5', value: formatRating(s.vsTop5Rating), accent: 'text-teal-300' },
   ];
 
   return (
@@ -120,7 +133,7 @@ export const PlayerHeroBanner: React.FC<PlayerHeroBannerProps> = ({
               <span>{player.role}</span>
               <span>·</span>
               <span className="tabular-nums">
-                大赛 {s.bigEventMaps} 图 / 总计 {s.mapsPlayed} 图
+                大赛 {s.bigEventMaps} 图 / 总计 {s.mapsPlayed} 图 · ADR {s.adr.toFixed(1)} · KAST {formatPct(s.kast, 1)}
               </span>
             </div>
 
@@ -198,6 +211,7 @@ export const PlayerHeroBanner: React.FC<PlayerHeroBannerProps> = ({
         {kpis.map((k) => (
           <div
             key={k.label}
+            title={k.tooltip}
             className="rounded-xl bg-[#0b1120]/85 border border-[#1f2e47] px-3 py-2"
           >
             <div className="text-[10px] text-slate-400 font-medium">{k.label}</div>

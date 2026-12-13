@@ -8,6 +8,7 @@ import {
   Star,
   X,
 } from 'lucide-react';
+import { formatRoundSwing, getRating30, getRoundSwing } from '@shared/scoring';
 import type {
   Accolade,
   EventTier,
@@ -29,20 +30,34 @@ interface WhatIfModalProps {
 }
 
 const STAT_SLIDERS: Array<{
-  key: keyof PlayerStats;
+  key: 'rating30' | 'roundSwing' | 'bigEventRating' | 'majorRating' | 'arenaPlayoffRating' | 'vsTop10Rating' | 'adr';
   label: string;
   min: number;
   max: number;
   step: number;
+  read: (stats: PlayerStats) => number;
   format: (v: number) => string;
+  formatDiff: (d: number) => string;
 }> = [
   {
-    key: 'rating21',
-    label: 'Rating 2.1 (全年总评)',
+    key: 'rating30',
+    label: 'Rating 3.0 (全年总评)',
     min: 0.9,
     max: 1.55,
     step: 0.01,
+    read: (s) => getRating30(s),
     format: (v) => v.toFixed(2),
+    formatDiff: (d) => formatSigned(d, 2),
+  },
+  {
+    key: 'roundSwing',
+    label: 'Round Swing (RS · 回合胜率增量)',
+    min: -2.0,
+    max: 4.5,
+    step: 0.05,
+    read: (s) => getRoundSwing(s),
+    format: (v) => formatRoundSwing(v),
+    formatDiff: (d) => `${formatSigned(d, 2)}%`,
   },
   {
     key: 'bigEventRating',
@@ -50,7 +65,9 @@ const STAT_SLIDERS: Array<{
     min: 0.9,
     max: 1.55,
     step: 0.01,
+    read: (s) => s.bigEventRating,
     format: (v) => v.toFixed(2),
+    formatDiff: (d) => formatSigned(d, 2),
   },
   {
     key: 'majorRating',
@@ -58,7 +75,9 @@ const STAT_SLIDERS: Array<{
     min: 0.85,
     max: 1.6,
     step: 0.01,
+    read: (s) => s.majorRating,
     format: (v) => v.toFixed(2),
+    formatDiff: (d) => formatSigned(d, 2),
   },
   {
     key: 'arenaPlayoffRating',
@@ -66,7 +85,9 @@ const STAT_SLIDERS: Array<{
     min: 0.85,
     max: 1.6,
     step: 0.01,
+    read: (s) => s.arenaPlayoffRating,
     format: (v) => v.toFixed(2),
+    formatDiff: (d) => formatSigned(d, 2),
   },
   {
     key: 'vsTop10Rating',
@@ -74,15 +95,9 @@ const STAT_SLIDERS: Array<{
     min: 0.85,
     max: 1.55,
     step: 0.01,
+    read: (s) => s.vsTop10Rating,
     format: (v) => v.toFixed(2),
-  },
-  {
-    key: 'impact',
-    label: 'Impact (影响力)',
-    min: 0.85,
-    max: 1.65,
-    step: 0.01,
-    format: (v) => v.toFixed(2),
+    formatDiff: (d) => formatSigned(d, 2),
   },
   {
     key: 'adr',
@@ -90,7 +105,9 @@ const STAT_SLIDERS: Array<{
     min: 60,
     max: 110,
     step: 0.5,
+    read: (s) => s.adr,
     format: (v) => v.toFixed(1),
+    formatDiff: (d) => formatSigned(d, 1),
   },
 ];
 
@@ -117,10 +134,14 @@ export const WhatIfModal: React.FC<WhatIfModalProps> = ({
   const currentMvps = player.mvps;
   const currentEvps = player.evps;
 
-  const updateStat = (key: keyof PlayerStats, val: number) => {
+  const updateStat = (
+    key: 'rating30' | 'roundSwing' | 'bigEventRating' | 'majorRating' | 'arenaPlayoffRating' | 'vsTop10Rating' | 'adr',
+    val: number,
+  ) => {
     const nextStats: Partial<PlayerStats> = {
       ...(override?.stats ?? {}),
       [key]: val,
+      ...(key === 'rating30' ? { rating21: val } : {}),
     };
     onUpdateOverride(player.id, {
       ...override,
@@ -142,7 +163,7 @@ export const WhatIfModal: React.FC<WhatIfModalProps> = ({
       sourceList.push({
         event: `What-If 模拟 ${tierLabel}`,
         tier,
-        rating: Number(Math.max(1.18, currentStats.rating21).toFixed(2)),
+        rating: Number(Math.max(1.18, getRating30(currentStats)).toFixed(2)),
       });
     } else {
       // Remove last matching tier item
@@ -263,8 +284,8 @@ export const WhatIfModal: React.FC<WhatIfModalProps> = ({
             </div>
 
             {STAT_SLIDERS.map((cfg) => {
-              const currentVal = currentStats[cfg.key];
-              const origVal = originalPlayer.stats[cfg.key];
+              const currentVal = cfg.read(currentStats);
+              const origVal = cfg.read(originalPlayer.stats);
               const diff = currentVal - origVal;
               return (
                 <div
@@ -282,7 +303,7 @@ export const WhatIfModal: React.FC<WhatIfModalProps> = ({
                             diff > 0 ? 'text-emerald-400' : 'text-rose-400'
                           }`}
                         >
-                          {formatSigned(diff, cfg.key === 'adr' ? 1 : 2)}
+                          {cfg.formatDiff(diff)}
                         </span>
                       )}
                       <span className="px-2 py-0.5 rounded bg-[#0b1120] border border-[#243248] font-bold text-amber-300">

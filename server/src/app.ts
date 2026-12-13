@@ -22,6 +22,7 @@ import type {
 import { PlayerDataStore } from './dataStore';
 import {
   detectFormat,
+  filterToExistingPlayers,
   normalizeTargetSplit,
   parseCsvPlayers,
   parseHltvCapturedRows,
@@ -39,7 +40,7 @@ const ALLOWED_PHOTO_HOSTS = new Set([
 const HLTV_STATS_URL = 'https://www.hltv.org/stats/players';
 
 const SPLIT_LABELS: Record<string, string> = {
-  overall: '总榜 Rating 2.1',
+  overall: '总榜 Rating 3.0',
   bigEvents: 'Big Events 大赛',
   majors: 'Major 赛事',
   arena: '淘汰赛/场馆',
@@ -147,7 +148,7 @@ export function createApp(
     res.json({
       ok: true,
       status: 'ok',
-      version: '1.1.0',
+      version: '1.2.0',
       timestamp: new Date().toISOString(),
       playerCount: players.length,
       clientDistServing: Boolean(resolvedClientDistDir),
@@ -401,14 +402,61 @@ export function createApp(
           ok: false,
           formatDetected,
           targetSplit,
-          message: `未能从 ${formatDetected.toUpperCase()} 内容中解析出有效选手数据，请检查字段格式（至少需包含 nickname 与 rating21/rating）。`,
+          message: `未能从 ${formatDetected.toUpperCase()} 内容中解析出有效选手数据，请检查字段格式（至少需包含 nickname 与 rating30/rating）。`,
         });
+        return;
+      }
+
+      const defaultOnlyExisting =
+        mode === 'merge' &&
+        (formatDetected === 'hltv-rows' || formatDetected === 'html');
+      const onlyUpdateExisting =
+        body.onlyUpdateExisting !== undefined
+          ? Boolean(body.onlyUpdateExisting)
+          : defaultOnlyExisting;
+
+      let skippedUnmatchedCount = 0;
+      let skippedSampleNames: string[] = [];
+
+      if (onlyUpdateExisting && mode === 'merge') {
+        const filtered = filterToExistingPlayers(imported, existing);
+        imported = filtered.matched;
+        skippedUnmatchedCount = filtered.skippedUnmatchedCount;
+        skippedSampleNames = filtered.skippedSampleNames;
+      }
+
+      if (imported.length === 0) {
+        const sampleSuffix =
+          skippedSampleNames.length > 0
+            ? `（如 ${skippedSampleNames.slice(0, 4).join('、')}）`
+            : '';
+        const response: ImportPlayersResponse = {
+          ok: false,
+          importedCount: 0,
+          totalPlayers: existing.length,
+          skippedUnmatchedCount,
+          skippedSampleNames,
+          formatDetected,
+          mode,
+          targetSplit,
+          message: `未匹配到一线 Top 30 候选池选手，已自动过滤 ${skippedUnmatchedCount} 名非一线选手${sampleSuffix}；如需强制添加新选手，请取消勾选「仅更新一线候选池」。`,
+          dataSource: store.getDataSource(),
+          players: existing,
+        };
+        res.json(response);
         return;
       }
 
       const modeText = mode === 'replace' ? '替换' : '合并';
       const splitLabel = SPLIT_LABELS[targetSplit] ?? targetSplit;
-      const message = `已成功解析 ${imported.length} 名选手（${formatDetected.toUpperCase()} · ${splitLabel}）并${modeText}到计算池。`;
+      const skippedNote =
+        skippedUnmatchedCount > 0
+          ? `，自动过滤 ${skippedUnmatchedCount} 名非一线选手`
+          : '';
+      const message =
+        onlyUpdateExisting && mode === 'merge'
+          ? `已更新 ${imported.length} 名一线候选选手（${formatDetected.toUpperCase()} · ${splitLabel}）${skippedNote}。`
+          : `已成功解析 ${imported.length} 名选手（${formatDetected.toUpperCase()} · ${splitLabel}）并${modeText}到计算池${skippedNote}。`;
       const updatedPlayers = store.applyImport(imported, mode, message, {
         formatDetected,
         targetSplit,
@@ -418,6 +466,8 @@ export function createApp(
         ok: true,
         importedCount: imported.length,
         totalPlayers: updatedPlayers.length,
+        skippedUnmatchedCount,
+        skippedSampleNames,
         formatDetected,
         mode,
         targetSplit,

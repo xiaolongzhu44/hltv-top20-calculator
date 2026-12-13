@@ -156,7 +156,7 @@ if (isDirectRun()) {
       const store = new PlayerDataStore();
       const ds = store.getDataSource();
       console.log(
-        `[HLTV Top 20 Server v1.1.0] Running at ${url} | Players loaded: ${ds.playerCount} (${ds.mode})`,
+        `[HLTV Top 20 Server v1.2.0] Running at ${url} | Players loaded: ${ds.playerCount} (${ds.mode})`,
       );
     })
     .catch((err) => {

@@ -1,6 +1,11 @@
 import React from 'react';
 import { Filter, RotateCcw, Sliders } from 'lucide-react';
-import { DEFAULT_WEIGHTS, STEP_META, WEIGHT_PRESETS } from '@shared/scoring';
+import {
+  DEFAULT_FILTERS,
+  DEFAULT_WEIGHTS,
+  STEP_META,
+  WEIGHT_PRESETS,
+} from '@shared/scoring';
 import type { StepId, Top20Weights, WeightPresetId } from '@shared/types';
 
 interface WeightTunerBarProps {
@@ -25,8 +30,8 @@ const SLIDER_SPECS: Array<{
   {
     stepId: 'base_rating',
     weightKey: 'baseRating',
-    label: '基础 Rating 2.1',
-    hint: 'Rating/Impact/ADR/KAST/DPR',
+    label: '基础 Rating 3.0',
+    hint: 'Rating 3.0 / RS / ADR / KAST / DPR',
     accent: STEP_META.base_rating.color,
   },
   {
@@ -70,9 +75,10 @@ export const WeightTunerBar: React.FC<WeightTunerBarProps> = ({
   onChangeMinMaps,
   onResetDefault,
 }) => {
+  const defaultMinMaps = DEFAULT_FILTERS.minBigEventMaps ?? 30;
   const isDefault =
     activePreset === 'hltv-official' &&
-    minBigEventMaps === 0 &&
+    minBigEventMaps === defaultMinMaps &&
     weights.baseRating === DEFAULT_WEIGHTS.baseRating &&
     weights.eventPrestige === DEFAULT_WEIGHTS.eventPrestige &&
     weights.opposition === DEFAULT_WEIGHTS.opposition &&
@@ -179,23 +185,23 @@ export const WeightTunerBar: React.FC<WeightTunerBarProps> = ({
             );
           })}
 
-          {/* Min Big Event Maps filter */}
+          {/* Min Big Event Maps filter (Tier-1 Eligibility Gate) */}
           <div className="rounded-xl bg-[#131d2f] border border-[#243248] px-3 py-2.5 flex flex-col justify-between gap-2">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <div className="flex items-center gap-1.5">
                   <Filter className="w-3 h-3 text-amber-400 shrink-0" />
                   <span className="text-xs font-semibold text-slate-100">
-                    最少大赛图数
+                    大赛资格门槛
                   </span>
                 </div>
                 <p className="text-[10px] text-slate-400 mt-0.5">
                   {filteredOutCount > 0
-                    ? `已过滤 ${filteredOutCount} 名样本不足选手`
-                    : 'Big Event Maps 门槛'}
+                    ? `已过滤 ${filteredOutCount} 名大赛样本不足选手`
+                    : '默认 ≥ 30 大赛图，过滤二线样本'}
                 </p>
               </div>
-              <span className="text-xs font-bold tabular-nums px-1.5 py-0.5 rounded bg-[#0b1120] border border-[#243248] text-amber-300">
+              <span className="text-xs font-bold tabular-nums px-1.5 py-0.5 rounded bg-[#0b1120] border border-[#243248] text-amber-300 whitespace-nowrap">
                 ≥ {minBigEventMaps} 图
               </span>
             </div>
@@ -207,7 +213,7 @@ export const WeightTunerBar: React.FC<WeightTunerBarProps> = ({
                 max={120}
                 step={5}
                 value={minBigEventMaps}
-                aria-label="最少大赛图数"
+                aria-label="大赛资格门槛（最少大赛图数）"
                 onChange={(e) => onChangeMinMaps(Number(e.target.value))}
                 className="tactical-slider slider-gold w-full"
               />

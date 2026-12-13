@@ -5,6 +5,7 @@ import {
   Globe,
   MonitorDown,
   RefreshCw,
+  RotateCcw,
   SlidersHorizontal,
   Sparkles,
   Trophy,
@@ -18,9 +19,11 @@ interface TopCommandBarProps {
   eligibleCount: number;
   isDesktop: boolean;
   isSyncingOpen: boolean;
+  isResetting: boolean;
   showWeightTuner: boolean;
   overrideCount: number;
   onSyncOpen: () => void;
+  onResetSnapshot: () => void;
   onOpenDesktopCapture: () => void;
   onOpenDataCenter: () => void;
   onToggleWeightTuner: () => void;
@@ -76,9 +79,11 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
   eligibleCount,
   isDesktop,
   isSyncingOpen,
+  isResetting,
   showWeightTuner,
   overrideCount,
   onSyncOpen,
+  onResetSnapshot,
   onOpenDesktopCapture,
   onOpenDataCenter,
   onToggleWeightTuner,
@@ -103,9 +108,12 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
               <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-50 truncate">
                 HLTV Top 20 实时计算引擎
               </h1>
-              <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold uppercase tracking-wider bg-[#151e2e] text-sky-300 border border-[#243248]">
+              <span
+                className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold tracking-wide bg-[#151e2e] text-sky-300 border border-[#243248] cursor-help"
+                title="HLTV 官方当前为 Rating 3.0（含 2026 校准与 Round Swing，尚未单独命名 3.1）"
+              >
                 <Activity className="w-3 h-3" />
-                CS2 Analytics v1.1
+                Rating 3.0 · v1.2
               </span>
             </div>
 
@@ -116,6 +124,21 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
                 <span className={`w-1.5 h-1.5 rounded-full ${sourceBadge.dotClass}`} />
                 {sourceBadge.label}
               </span>
+
+              {dataSource && dataSource.mode !== 'snapshot' && (
+                <button
+                  type="button"
+                  onClick={onResetSnapshot}
+                  disabled={isResetting}
+                  title="清除本地同步/采集缓存，立即恢复 2026-12-13 最新基线快照"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-semibold bg-rose-500/12 hover:bg-rose-500/22 text-rose-300 border-rose-500/35 transition-colors disabled:opacity-50 whitespace-nowrap"
+                >
+                  <RotateCcw
+                    className={`w-2.5 h-2.5 ${isResetting ? 'animate-spin' : ''}`}
+                  />
+                  {isResetting ? '重置中...' : '重置基线'}
+                </button>
+              )}
 
               {capturedSplits.length > 0 && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-300 border border-emerald-500/30 text-[11px] font-medium">

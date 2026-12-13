@@ -30,13 +30,17 @@ export const DEFAULT_WEIGHTS: Top20Weights = {
   consistency: 10,
 };
 
+export const DEFAULT_FILTERS: CalculationFilters = {
+  minBigEventMaps: 30,
+};
+
 export const WEIGHT_PRESETS: WeightPreset[] = [
   {
     id: 'hltv-official',
     name: 'HLTV 官方风格均衡',
     shortName: 'HLTV 官方均衡',
     description:
-      '复刻 HLTV 年度 Top 20 核心评估模型：综合基础 Rating 2.1、大赛与 Major 表现、强敌交手、MVP/EVP 荣誉与全年稳定性。',
+      '复刻 HLTV 年度 Top 20 核心评估模型：综合基础 Rating 3.0 与 Round Swing (RS)、大赛与 Major 表现、强敌交手、MVP/EVP 荣誉与全年稳定性。',
     weights: { ...DEFAULT_WEIGHTS },
   },
   {
@@ -58,7 +62,7 @@ export const WEIGHT_PRESETS: WeightPreset[] = [
     name: '极致火力优先',
     shortName: '极致火力',
     description:
-      '聚焦个人硬实力上限：高权重倾斜 Rating 2.1、Impact、ADR 与高强敌对位表现。',
+      '聚焦个人硬实力上限：高权重倾斜 Rating 3.0、Round Swing (RS)、ADR 与高强敌对位表现。',
     weights: {
       baseRating: 48,
       eventPrestige: 18,
@@ -112,9 +116,9 @@ export const STEP_META: Record<
   base_rating: {
     stepNumber: 1,
     weightKey: 'baseRating',
-    title: '基础 Rating 2.1 与核心数据',
+    title: '基础 Rating 3.0 与核心数据',
     shortTitle: '基础',
-    subtitle: 'Rating 2.1 / Impact / ADR / KAST / DPR 五维综合评估',
+    subtitle: 'Rating 3.0 / Round Swing (RS) / ADR / KAST / DPR 五维综合评估',
     color: '#38bdf8',
   },
   event_prestige: {
@@ -172,6 +176,26 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
+export function getRating30(stats: PlayerStats): number {
+  if (typeof stats.rating30 === 'number' && Number.isFinite(stats.rating30)) {
+    return stats.rating30;
+  }
+  return stats.rating21;
+}
+
+export function getRoundSwing(stats: PlayerStats): number {
+  if (typeof stats.roundSwing === 'number' && Number.isFinite(stats.roundSwing)) {
+    return stats.roundSwing;
+  }
+  return round2((stats.impact - 1.0) * 6.5);
+}
+
+export function formatRoundSwing(value: number): string {
+  const safe = Number.isFinite(value) ? value : 0;
+  const sign = safe > 0 ? '+' : '';
+  return `${sign}${safe.toFixed(2)}%`;
+}
+
 export function normalizeWeights(
   input?: Partial<Top20Weights>,
 ): { weights: Top20Weights; pcts: Record<StepId, number> } {
@@ -214,7 +238,6 @@ export function normalizeWeights(
     consistency: round2((weights.consistency / total) * 100),
   };
 
-  // Reconcile rounding error on the largest-weight step so total pcts === 100.00 exactly
   const pctSum = round2(
     STEP_ORDER.reduce((sum, id) => sum + rawPcts[id], 0),
   );
@@ -331,9 +354,16 @@ export function applyPlayerOverride(
     return { merged: player, hasOverride: false };
   }
 
+  const statPatch: Partial<PlayerStats> = { ...(override.stats ?? {}) };
+  if (statPatch.rating30 !== undefined && statPatch.rating21 === undefined) {
+    statPatch.rating21 = statPatch.rating30;
+  } else if (statPatch.rating21 !== undefined && statPatch.rating30 === undefined) {
+    statPatch.rating30 = statPatch.rating21;
+  }
+
   const mergedStats: PlayerStats = {
     ...player.stats,
-    ...(override.stats ?? {}),
+    ...statPatch,
   };
 
   const baseMvps = override.mvps !== undefined ? [...override.mvps] : [...player.mvps];
@@ -408,6 +438,8 @@ function computeSampleConfidence(bigEventMaps: number): number {
 
 function formatMetricValue(key: string, value: number): string {
   switch (key) {
+    case 'roundSwing':
+      return formatRoundSwing(value);
     case 'kast':
     case 'mapsAbove100Pct':
     case 'mapsAbove115Pct':
@@ -448,7 +480,9 @@ interface InternalPlayerEvaluation {
   }>;
 }
 
-const TRACKED_STAT_KEYS: Array<keyof PlayerStats> = [
+const TRACKED_DIRECT_STAT_KEYS: Array<
+  Exclude<keyof PlayerStats, 'rating30' | 'roundSwing'>
+> = [
   'rating21',
   'dpr',
   'kast',
@@ -520,9 +554,16 @@ function buildPoolMetrics(
   records: PlayerRecord[],
 ): Record<string, PoolMetricStats> {
   const poolMetrics: Record<string, PoolMetricStats> = {};
-  for (const key of TRACKED_STAT_KEYS) {
+  for (const key of TRACKED_DIRECT_STAT_KEYS) {
     poolMetrics[key] = computePoolMetricStats(records.map((p) => p.stats[key]));
   }
+  poolMetrics.rating30 = computePoolMetricStats(
+    records.map((p) => getRating30(p.stats)),
+  );
+  poolMetrics.roundSwing = computePoolMetricStats(
+    records.map((p) => getRoundSwing(p.stats)),
+  );
+
   const clutchRates = records.map(
     (p) => (p.stats.clutchesWon / Math.max(p.stats.mapsPlayed, 1)) * 100,
   );
@@ -536,16 +577,20 @@ function buildPoolMetrics(
   return poolMetrics;
 }
 
-function makeMetricBreakdown(
-  key: keyof PlayerStats,
+function makeMetricBreakdownFromValue(
+  key: string,
   label: string,
-  stats: PlayerStats,
+  rawValue: number,
   poolMetrics: Record<string, PoolMetricStats>,
   subWeight: number,
   higherIsBetter = true,
 ): StepMetricBreakdown {
-  const rawValue = stats[key];
-  const pStat = poolMetrics[key] ?? { mean: rawValue, stdDev: 1, min: rawValue, max: rawValue };
+  const pStat = poolMetrics[key] ?? {
+    mean: rawValue,
+    stdDev: 1,
+    min: rawValue,
+    max: rawValue,
+  };
   const { zScore, normalizedScore } = zToScore(rawValue, pStat, higherIsBetter);
   const subContribution = round2(normalizedScore * subWeight);
   return {
@@ -565,6 +610,24 @@ function makeMetricBreakdown(
   };
 }
 
+function makeMetricBreakdown(
+  key: Exclude<keyof PlayerStats, 'rating30' | 'roundSwing'>,
+  label: string,
+  stats: PlayerStats,
+  poolMetrics: Record<string, PoolMetricStats>,
+  subWeight: number,
+  higherIsBetter = true,
+): StepMetricBreakdown {
+  return makeMetricBreakdownFromValue(
+    key,
+    label,
+    stats[key],
+    poolMetrics,
+    subWeight,
+    higherIsBetter,
+  );
+}
+
 function evaluatePlayersInternal(
   entries: Array<{
     merged: PlayerRecord;
@@ -582,20 +645,22 @@ function evaluatePlayersInternal(
   const evaluations: InternalPlayerEvaluation[] = entries.map(
     ({ merged: player, original: originalPlayer, hasOverride }) => {
       const s = player.stats;
+      const rating30Val = getRating30(s);
+      const roundSwingVal = getRoundSwing(s);
 
-      // STEP 1: Base Rating 2.1 & Core Metrics
-      const mRating21 = makeMetricBreakdown(
-        'rating21',
-        'Rating 2.1',
-        s,
+      // STEP 1: Base Rating 3.0 & Core Metrics
+      const mRating30 = makeMetricBreakdownFromValue(
+        'rating30',
+        'Rating 3.0',
+        rating30Val,
         poolMetrics,
         0.45,
         true,
       );
-      const mImpact = makeMetricBreakdown(
-        'impact',
-        'Impact 影响力',
-        s,
+      const mRoundSwing = makeMetricBreakdownFromValue(
+        'roundSwing',
+        'Round Swing (RS)',
+        roundSwingVal,
         poolMetrics,
         0.2,
         true,
@@ -625,7 +690,7 @@ function evaluatePlayersInternal(
         false,
       );
 
-      const step1Metrics = [mRating21, mImpact, mAdr, mKast, mDpr];
+      const step1Metrics = [mRating30, mRoundSwing, mAdr, mKast, mDpr];
       const step1Normalized = round2(
         clamp(
           step1Metrics.reduce((acc, m) => acc + m.normalizedScore * m.subWeight, 0),
@@ -645,9 +710,9 @@ function evaluatePlayersInternal(
         subtitle: STEP_META.base_rating.subtitle,
         color: STEP_META.base_rating.color,
         formula:
-          'S₁ = 0.45·Z(Rating2.1) + 0.20·Z(Impact) + 0.15·Z(ADR) + 0.12·Z(KAST) + 0.08·Z(-DPR)',
-        substitutedFormula: `${step1Normalized.toFixed(2)} = 0.45×${mRating21.normalizedScore.toFixed(1)} + 0.20×${mImpact.normalizedScore.toFixed(1)} + 0.15×${mAdr.normalizedScore.toFixed(1)} + 0.12×${mKast.normalizedScore.toFixed(1)} + 0.08×${mDpr.normalizedScore.toFixed(1)} → ×${pcts.base_rating.toFixed(1)}% = ${step1Contribution.toFixed(2)}`,
-        rawSummary: `Rating ${s.rating21.toFixed(2)} · Impact ${s.impact.toFixed(2)} · ADR ${s.adr.toFixed(1)} · KAST ${s.kast.toFixed(1)}% · DPR ${s.dpr.toFixed(2)}`,
+          'S₁ = 0.45·Z(Rating3.0) + 0.20·Z(RoundSwing) + 0.15·Z(ADR) + 0.12·Z(KAST) + 0.08·Z(-DPR)',
+        substitutedFormula: `${step1Normalized.toFixed(2)} = 0.45×${mRating30.normalizedScore.toFixed(1)} + 0.20×${mRoundSwing.normalizedScore.toFixed(1)} + 0.15×${mAdr.normalizedScore.toFixed(1)} + 0.12×${mKast.normalizedScore.toFixed(1)} + 0.08×${mDpr.normalizedScore.toFixed(1)} → ×${pcts.base_rating.toFixed(1)}% = ${step1Contribution.toFixed(2)}`,
+        rawSummary: `Rating 3.0 ${rating30Val.toFixed(2)} · RS ${formatRoundSwing(roundSwingVal)} · ADR ${s.adr.toFixed(1)} · KAST ${s.kast.toFixed(1)}% · DPR ${s.dpr.toFixed(2)}`,
         normalizedScore: step1Normalized,
         weightPct: pcts.base_rating,
         contribution: step1Contribution,
@@ -964,13 +1029,13 @@ function evaluatePlayersInternal(
         clamp(
           0.45 * mAdr.normalizedScore +
             0.35 * kprScore +
-            0.2 * mRating21.normalizedScore,
+            0.2 * mRating30.normalizedScore,
           0,
           100,
         ),
       );
       const openingAxisScore = round2(
-        clamp(0.7 * openingScore + 0.3 * mImpact.normalizedScore, 0, 100),
+        clamp(0.7 * openingScore + 0.3 * mRoundSwing.normalizedScore, 0, 100),
       );
       const clutchAxisScore = round2(
         clamp(0.55 * clutchRawScore + 0.45 * clutchRateScore, 0, 100),
@@ -986,14 +1051,14 @@ function evaluatePlayersInternal(
         ),
       );
 
-      // 8-Axis Formula Radar
+      // 8-Axis Formula Radar (HLTV Rating 3.0 + Round Swing)
       const formulaRawAxes = [
         {
-          key: 'rating21',
-          label: 'Rating 2.1',
-          shortLabel: 'Rating 2.1',
-          score: mRating21.normalizedScore,
-          rawValue: s.rating21.toFixed(2),
+          key: 'rating30',
+          label: 'Rating 3.0',
+          shortLabel: 'Rating 3.0',
+          score: mRating30.normalizedScore,
+          rawValue: rating30Val.toFixed(2),
         },
         {
           key: 'bigEvent',
@@ -1024,11 +1089,11 @@ function evaluatePlayersInternal(
           rawValue: s.vsTop10Rating.toFixed(2),
         },
         {
-          key: 'impact',
-          label: '影响力Impact',
-          shortLabel: 'Impact',
-          score: mImpact.normalizedScore,
-          rawValue: s.impact.toFixed(2),
+          key: 'roundSwing',
+          label: 'Round Swing (RS)',
+          shortLabel: 'RS',
+          score: mRoundSwing.normalizedScore,
+          rawValue: formatRoundSwing(roundSwingVal),
         },
         {
           key: 'accolades',
@@ -1057,10 +1122,10 @@ function evaluatePlayersInternal(
         },
         {
           key: 'opening',
-          label: '首杀突破',
-          shortLabel: '首杀',
+          label: '首杀与RS',
+          shortLabel: '首杀/RS',
           score: openingAxisScore,
-          rawValue: `${s.openingKillRating.toFixed(2)} OKR`,
+          rawValue: `${s.openingKillRating.toFixed(2)} OKR / ${formatRoundSwing(roundSwingVal)}`,
         },
         {
           key: 'kast',
@@ -1106,12 +1171,11 @@ function evaluatePlayersInternal(
     },
   );
 
-  // Deterministic sort: finalScore desc -> rating21 desc -> bigEventRating desc -> accoladeRawPoints desc -> nickname asc
   evaluations.sort((a, b) => {
     if (b.finalScore !== a.finalScore) return b.finalScore - a.finalScore;
-    if (b.player.stats.rating21 !== a.player.stats.rating21) {
-      return b.player.stats.rating21 - a.player.stats.rating21;
-    }
+    const rB = getRating30(b.player.stats);
+    const rA = getRating30(a.player.stats);
+    if (rB !== rA) return rB - rA;
     if (b.player.stats.bigEventRating !== a.player.stats.bigEventRating) {
       return b.player.stats.bigEventRating - a.player.stats.bigEventRating;
     }
@@ -1232,9 +1296,13 @@ export function calculateTop20(
 ): CalculationResponse {
   const { weights, pcts } = normalizeWeights(weightsInput);
   const { pcts: defaultPcts } = normalizeWeights(DEFAULT_WEIGHTS);
+  const effectiveFilters: CalculationFilters = {
+    ...DEFAULT_FILTERS,
+    ...(filters ?? {}),
+  };
 
   // Baseline calculation: same players without overrides, under DEFAULT_WEIGHTS and same filters
-  const baselineEligible = filterPlayers(players, filters);
+  const baselineEligible = filterPlayers(players, effectiveFilters);
   const baselineEntries = baselineEligible.map((p) => ({
     merged: p,
     original: p,
@@ -1259,7 +1327,7 @@ export function calculateTop20(
   const filteredIds = new Set(
     filterPlayers(
       overriddenEntries.map((e) => e.merged),
-      filters,
+      effectiveFilters,
     ).map((p) => p.id),
   );
   const eligibleEntries = overriddenEntries.filter((e) =>
@@ -1315,7 +1383,7 @@ export function calculateTop20(
     calculatedAt: new Date().toISOString(),
     weights,
     normalizedWeightPcts: pcts,
-    filters: filters ?? {},
+    filters: effectiveFilters,
     poolStats,
     rankedPlayers,
     top20: rankedPlayers.slice(0, 20),
@@ -1352,37 +1420,101 @@ export function comparePlayers(
   });
 
   const metricSpecs: Array<{
-    key: keyof PlayerStats;
+    key: string;
     label: string;
     higherIsBetter: boolean;
+    extract: (stats: PlayerStats) => number;
   }> = [
-    { key: 'rating21', label: 'Rating 2.1', higherIsBetter: true },
-    { key: 'bigEventRating', label: 'Big Event Rating', higherIsBetter: true },
-    { key: 'majorRating', label: 'Major Rating', higherIsBetter: true },
-    { key: 'arenaPlayoffRating', label: '场馆淘汰赛 Rating', higherIsBetter: true },
-    { key: 'vsTop5Rating', label: 'vs Top 5 Rating', higherIsBetter: true },
-    { key: 'vsTop10Rating', label: 'vs Top 10 Rating', higherIsBetter: true },
-    { key: 'impact', label: 'Impact 影响力', higherIsBetter: true },
-    { key: 'adr', label: 'ADR 场均伤害', higherIsBetter: true },
-    { key: 'kast', label: 'KAST 协同率', higherIsBetter: true },
-    { key: 'dpr', label: 'DPR 场均死亡', higherIsBetter: false },
-    { key: 'openingKillRating', label: '首杀评分 OKR', higherIsBetter: true },
-    { key: 'mapsAbove100Pct', label: '≥1.00 地图占比', higherIsBetter: true },
+    {
+      key: 'rating30',
+      label: 'Rating 3.0',
+      higherIsBetter: true,
+      extract: (s) => getRating30(s),
+    },
+    {
+      key: 'bigEventRating',
+      label: 'Big Event Rating',
+      higherIsBetter: true,
+      extract: (s) => s.bigEventRating,
+    },
+    {
+      key: 'majorRating',
+      label: 'Major Rating',
+      higherIsBetter: true,
+      extract: (s) => s.majorRating,
+    },
+    {
+      key: 'arenaPlayoffRating',
+      label: '场馆淘汰赛 Rating',
+      higherIsBetter: true,
+      extract: (s) => s.arenaPlayoffRating,
+    },
+    {
+      key: 'vsTop5Rating',
+      label: 'vs Top 5 Rating',
+      higherIsBetter: true,
+      extract: (s) => s.vsTop5Rating,
+    },
+    {
+      key: 'vsTop10Rating',
+      label: 'vs Top 10 Rating',
+      higherIsBetter: true,
+      extract: (s) => s.vsTop10Rating,
+    },
+    {
+      key: 'roundSwing',
+      label: 'Round Swing (RS)',
+      higherIsBetter: true,
+      extract: (s) => getRoundSwing(s),
+    },
+    {
+      key: 'adr',
+      label: 'ADR 场均伤害',
+      higherIsBetter: true,
+      extract: (s) => s.adr,
+    },
+    {
+      key: 'kast',
+      label: 'KAST 协同率',
+      higherIsBetter: true,
+      extract: (s) => s.kast,
+    },
+    {
+      key: 'dpr',
+      label: 'DPR 场均死亡',
+      higherIsBetter: false,
+      extract: (s) => s.dpr,
+    },
+    {
+      key: 'openingKillRating',
+      label: '首杀评分 OKR',
+      higherIsBetter: true,
+      extract: (s) => s.openingKillRating,
+    },
+    {
+      key: 'mapsAbove100Pct',
+      label: '≥1.00 地图占比',
+      higherIsBetter: true,
+      extract: (s) => s.mapsAbove100Pct,
+    },
   ];
 
   const metricDiffs: HeadToHeadMetricDiff[] = metricSpecs.map((spec) => {
-    const valA = playerA.player.stats[spec.key];
-    const valB = playerB.player.stats[spec.key];
+    const valA = spec.extract(playerA.player.stats);
+    const valB = spec.extract(playerB.player.stats);
     const rawDiff = round2(valA - valB);
     const effectiveDiff = spec.higherIsBetter ? rawDiff : -rawDiff;
+    const isRoundSwing = spec.key === 'roundSwing';
     const isPct = spec.key === 'kast' || spec.key === 'mapsAbove100Pct';
     const isOneDec = isPct || spec.key === 'adr';
     const sign = rawDiff > 0 ? '+' : '';
-    const diffFormatted = isPct
-      ? `${sign}${rawDiff.toFixed(1)}%`
-      : isOneDec
-        ? `${sign}${rawDiff.toFixed(1)}`
-        : `${sign}${rawDiff.toFixed(2)}`;
+    const diffFormatted = isRoundSwing
+      ? `${sign}${rawDiff.toFixed(2)}%`
+      : isPct
+        ? `${sign}${rawDiff.toFixed(1)}%`
+        : isOneDec
+          ? `${sign}${rawDiff.toFixed(1)}`
+          : `${sign}${rawDiff.toFixed(2)}`;
 
     return {
       key: spec.key,

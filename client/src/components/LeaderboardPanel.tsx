@@ -9,6 +9,7 @@ import {
   Star,
   Users,
 } from 'lucide-react';
+import { formatRoundSwing, getRating30, getRoundSwing } from '@shared/scoring';
 import type { RankedPlayer } from '@shared/types';
 import { PlayerAvatar } from './PlayerAvatar';
 import { formatPct, formatRating, formatScore } from '../utils/format';
@@ -214,8 +215,16 @@ export const LeaderboardPanel: React.FC<LeaderboardPanelProps> = ({
               )}
               <span className="text-[10px] text-slate-400 tabular-nums">
                 KAST {formatPct(player.stats.kast, 1)} · ADR{' '}
-                {player.stats.adr.toFixed(1)} · IMP{' '}
-                {formatRating(player.stats.impact)}
+                {player.stats.adr.toFixed(1)} · RS{' '}
+                <span
+                  className={
+                    getRoundSwing(player.stats) >= 0
+                      ? 'text-emerald-300 font-semibold'
+                      : 'text-rose-300 font-semibold'
+                  }
+                >
+                  {formatRoundSwing(getRoundSwing(player.stats))}
+                </span>
               </span>
             </div>
           </div>
@@ -227,9 +236,9 @@ export const LeaderboardPanel: React.FC<LeaderboardPanelProps> = ({
                 {formatScore(rp.finalScore)}
               </div>
               <div className="text-[10px] text-slate-400 tabular-nums mt-1">
-                R2.1{' '}
+                R3.0{' '}
                 <span className="text-slate-100 font-semibold">
-                  {formatRating(player.stats.rating21)}
+                  {formatRating(getRating30(player.stats))}
                 </span>
               </div>
             </div>

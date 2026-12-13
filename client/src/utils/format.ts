@@ -88,6 +88,12 @@ export function formatSigned(val: number, digits = 2): string {
   return `${sign}${val.toFixed(digits)}`;
 }
 
+export function formatRoundSwing(val: number): string {
+  if (!Number.isFinite(val)) return '+0.00%';
+  const sign = val >= 0 ? '+' : '';
+  return `${sign}${val.toFixed(2)}%`;
+}
+
 export function getStageMeta(stepId: string) {
   return (
     STAGE_META[stepId] ?? {

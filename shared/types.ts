@@ -15,7 +15,9 @@ export interface TournamentRecord {
 }
 
 export interface PlayerStats {
+  rating30?: number;
   rating21: number;
+  roundSwing?: number;
   dpr: number;
   kast: number;
   impact: number;
@@ -317,6 +319,7 @@ export interface ImportPlayersRequest {
   format?: 'auto' | 'json' | 'csv' | 'html' | 'hltv-rows';
   mode?: 'merge' | 'replace';
   targetSplit?: ImportTargetSplit;
+  onlyUpdateExisting?: boolean;
   payload: string | PlayerRecord[] | HltvCapturedRow[];
 }
 
@@ -324,6 +327,8 @@ export interface ImportPlayersResponse {
   ok: boolean;
   importedCount: number;
   totalPlayers: number;
+  skippedUnmatchedCount?: number;
+  skippedSampleNames?: string[];
   formatDetected: 'json' | 'csv' | 'html' | 'hltv-rows';
   mode: 'merge' | 'replace';
   targetSplit: ImportTargetSplit;

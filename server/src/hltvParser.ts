@@ -49,30 +49,59 @@ function toNum(value: unknown, fallback: number): number {
   return fallback;
 }
 
-function defaultStatsFromRating(rating21: number, maps = 70, kd = 1.15): PlayerStats {
-  const r = Number.isFinite(rating21) ? rating21 : 1.1;
+/**
+ * Builds conservative default stats for a newly discovered player NOT in the
+ * verified Tier-1 snapshot. Crucially, NEVER fabricates Big Event maps, Major
+ * ratings, Arena ratings, or vs Top 5/10/20 splits — bigEventMaps defaults to 0
+ * so Tier-2/3 farmers (e.g. s1mple in unfiltered HLTV tables) cannot bypass the
+ * Tier-1 eligibility gate (minBigEventMaps >= 30).
+ */
+export function defaultStatsFromRating(
+  rating30: number,
+  maps = 70,
+  kd = 1.15,
+): PlayerStats {
+  const r = Number.isFinite(rating30) ? rating30 : 1.05;
   const clampedR = Math.max(0.6, Math.min(1.8, r));
-  const bigMaps = Math.max(10, Math.round(maps * 0.72));
+  const roundedR = Number(clampedR.toFixed(2));
   return {
-    rating21: Number(clampedR.toFixed(2)),
-    dpr: Number(Math.max(0.52, Math.min(0.78, 0.76 - (clampedR - 0.95) * 0.32)).toFixed(2)),
-    kast: Number(Math.max(62, Math.min(82, 68 + (clampedR - 1.0) * 26)).toFixed(1)),
+    rating30: roundedR,
+    rating21: roundedR,
+    roundSwing: Number(
+      Math.max(-4.0, Math.min(4.0, (clampedR - 1.0) * 6.5)).toFixed(2),
+    ),
+    dpr: Number(
+      Math.max(0.52, Math.min(0.78, 0.76 - (clampedR - 0.95) * 0.32)).toFixed(2),
+    ),
+    kast: Number(
+      Math.max(62, Math.min(82, 68 + (clampedR - 1.0) * 26)).toFixed(1),
+    ),
     impact: Number(Math.max(0.75, Math.min(1.65, clampedR + 0.03)).toFixed(2)),
-    adr: Number(Math.max(60, Math.min(102, 70 + (clampedR - 1.0) * 52)).toFixed(1)),
-    kpr: Number(Math.max(0.55, Math.min(0.95, 0.65 + (clampedR - 1.0) * 0.55)).toFixed(2)),
+    adr: Number(
+      Math.max(60, Math.min(102, 70 + (clampedR - 1.0) * 52)).toFixed(1),
+    ),
+    kpr: Number(
+      Math.max(0.55, Math.min(0.95, 0.65 + (clampedR - 1.0) * 0.55)).toFixed(2),
+    ),
     kdRatio: Number(kd.toFixed(2)),
     headshotPct: 48.0,
     mapsPlayed: Math.max(1, Math.round(maps)),
-    bigEventMaps: bigMaps,
-    bigEventRating: Number((clampedR - 0.01).toFixed(2)),
-    majorRating: Number((clampedR - 0.02).toFixed(2)),
-    arenaPlayoffRating: Number((clampedR - 0.02).toFixed(2)),
-    vsTop5Rating: Number((clampedR - 0.05).toFixed(2)),
-    vsTop10Rating: Number((clampedR - 0.03).toFixed(2)),
-    vsTop20Rating: Number((clampedR - 0.01).toFixed(2)),
-    mapsAbove100Pct: Number(Math.max(40, Math.min(92, 58 + (clampedR - 1.0) * 85)).toFixed(1)),
-    mapsAbove115Pct: Number(Math.max(20, Math.min(82, 34 + (clampedR - 1.0) * 105)).toFixed(1)),
-    openingKillRating: Number(Math.max(0.85, Math.min(1.45, clampedR - 0.02)).toFixed(2)),
+    bigEventMaps: 0,
+    bigEventRating: 0.95,
+    majorRating: 0.95,
+    arenaPlayoffRating: 0.95,
+    vsTop5Rating: 0.95,
+    vsTop10Rating: 0.98,
+    vsTop20Rating: 1.0,
+    mapsAbove100Pct: Number(
+      Math.max(40, Math.min(92, 58 + (clampedR - 1.0) * 85)).toFixed(1),
+    ),
+    mapsAbove115Pct: Number(
+      Math.max(20, Math.min(82, 34 + (clampedR - 1.0) * 105)).toFixed(1),
+    ),
+    openingKillRating: Number(
+      Math.max(0.85, Math.min(1.45, clampedR - 0.02)).toFixed(2),
+    ),
     clutchesWon: Math.max(5, Math.round(maps * 0.35)),
   };
 }
@@ -105,7 +134,10 @@ export function applySplitToStats(
 
   switch (targetSplit) {
     case 'overall':
-      if (validRating !== undefined) next.rating21 = validRating;
+      if (validRating !== undefined) {
+        next.rating30 = validRating;
+        next.rating21 = validRating;
+      }
       if (validMaps !== undefined) next.mapsPlayed = validMaps;
       if (validKd !== undefined) next.kdRatio = validKd;
       break;
@@ -150,6 +182,36 @@ function findMatchingExisting(
     if (byNick) return byNick;
   }
   return undefined;
+}
+
+export function filterToExistingPlayers(
+  incoming: PlayerRecord[],
+  existingPlayers: PlayerRecord[],
+): {
+  matched: PlayerRecord[];
+  skippedUnmatchedCount: number;
+  skippedSampleNames: string[];
+} {
+  const matched: PlayerRecord[] = [];
+  const skippedNames: string[] = [];
+
+  for (const player of incoming) {
+    const exists = findMatchingExisting(
+      { id: player.id, nickname: player.nickname },
+      existingPlayers,
+    );
+    if (exists) {
+      matched.push(player);
+    } else {
+      skippedNames.push(player.nickname);
+    }
+  }
+
+  return {
+    matched,
+    skippedUnmatchedCount: skippedNames.length,
+    skippedSampleNames: skippedNames.slice(0, 8),
+  };
 }
 
 function normalizeAccolades(raw: unknown): Accolade[] {
@@ -235,7 +297,7 @@ export function parseHltvCapturedRows(
     if (seen.has(dedupeKey)) continue;
     seen.add(dedupeKey);
 
-    const ratingVal = toNum(row.rating ?? row.rating21, NaN);
+    const ratingVal = toNum(row.rating ?? row.rating30 ?? row.rating21, NaN);
     const mapsVal = toNum(row.mapsPlayed ?? row.maps, NaN);
     const kdVal = toNum(row.kdRatio ?? row.kd, NaN);
 
@@ -245,7 +307,7 @@ export function parseHltvCapturedRows(
     const baseStats =
       existing?.stats ??
       defaultStatsFromRating(
-        Number.isFinite(ratingVal) ? ratingVal : 1.1,
+        Number.isFinite(ratingVal) ? ratingVal : 1.05,
         Number.isFinite(mapsVal) && mapsVal > 0 ? mapsVal : 70,
         Number.isFinite(kdVal) && kdVal > 0 ? kdVal : 1.15,
       );
@@ -337,8 +399,8 @@ export function parseJsonPlayers(
     ) as Record<string, unknown>;
 
     const ratingVal = toNum(
-      rawStats.rating21 ?? rawStats.rating,
-      existing?.stats.rating21 ?? 1.1,
+      rawStats.rating30 ?? rawStats.rating21 ?? rawStats.rating,
+      existing?.stats.rating30 ?? existing?.stats.rating21 ?? 1.05,
     );
     const mapsVal = toNum(
       rawStats.mapsPlayed ?? rawStats.maps,
@@ -355,15 +417,24 @@ export function parseJsonPlayers(
       stats = applySplitToStats(
         baseStats,
         {
-          rating: toNum(rawStats.rating ?? rawStats.rating21, NaN),
+          rating: toNum(rawStats.rating ?? rawStats.rating30 ?? rawStats.rating21, NaN),
           mapsPlayed: toNum(rawStats.mapsPlayed ?? rawStats.maps, NaN),
           kdRatio: toNum(rawStats.kdRatio ?? rawStats.kd, NaN),
         },
         targetSplit,
       );
     } else {
+      const syncedRating = toNum(
+        rawStats.rating30 ?? rawStats.rating21 ?? rawStats.rating,
+        baseStats.rating30 ?? baseStats.rating21,
+      );
       stats = {
-        rating21: toNum(rawStats.rating21 ?? rawStats.rating, baseStats.rating21),
+        rating30: syncedRating,
+        rating21: syncedRating,
+        roundSwing: toNum(
+          rawStats.roundSwing ?? rawStats.rs,
+          baseStats.roundSwing ?? Number(((baseStats.impact - 1.0) * 6.5).toFixed(2)),
+        ),
         dpr: toNum(rawStats.dpr, baseStats.dpr),
         kast: toNum(rawStats.kast, baseStats.kast),
         impact: toNum(rawStats.impact, baseStats.impact),
@@ -372,9 +443,7 @@ export function parseJsonPlayers(
         kdRatio: toNum(rawStats.kdRatio ?? rawStats.kd, baseStats.kdRatio),
         headshotPct: toNum(rawStats.headshotPct ?? rawStats.hs, baseStats.headshotPct),
         mapsPlayed: Math.round(toNum(rawStats.mapsPlayed ?? rawStats.maps, baseStats.mapsPlayed)),
-        bigEventMaps: Math.round(
-          toNum(rawStats.bigEventMaps, existing ? baseStats.bigEventMaps : Math.round(mapsVal * 0.72)),
-        ),
+        bigEventMaps: Math.round(toNum(rawStats.bigEventMaps, baseStats.bigEventMaps)),
         bigEventRating: toNum(rawStats.bigEventRating, baseStats.bigEventRating),
         majorRating: toNum(rawStats.majorRating, baseStats.majorRating),
         arenaPlayoffRating: toNum(rawStats.arenaPlayoffRating, baseStats.arenaPlayoffRating),
@@ -483,9 +552,12 @@ export function parseCsvPlayers(
     teamtag: 'teamTag',
     teamcolor: 'teamColor',
     role: 'role',
-    rating: 'rating21',
+    rating: 'rating30',
+    rating30: 'rating30',
     rating21: 'rating21',
     rating20: 'rating21',
+    roundswing: 'roundSwing',
+    rs: 'roundSwing',
     dpr: 'dpr',
     kast: 'kast',
     impact: 'impact',
