@@ -25,6 +25,7 @@ interface TopCommandBarProps {
   onSyncOpen: () => void;
   onResetSnapshot: () => void;
   onOpenDesktopCapture: () => void;
+  onOpenHonors: () => void;
   onOpenDataCenter: () => void;
   onToggleWeightTuner: () => void;
   onOpenWhatIf: () => void;
@@ -85,6 +86,7 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
   onSyncOpen,
   onResetSnapshot,
   onOpenDesktopCapture,
+  onOpenHonors,
   onOpenDataCenter,
   onToggleWeightTuner,
   onOpenWhatIf,
@@ -113,7 +115,7 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
                 title="HLTV 官方当前为 Rating 3.0（含 2026 校准与 Round Swing，尚未单独命名 3.1）"
               >
                 <Activity className="w-3 h-3" />
-                Rating 3.0 · v1.2
+                Rating 3.0 · v1.3
               </span>
             </div>
 
@@ -158,12 +160,12 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-1.5 flex-wrap">
           {isDesktop && (
             <button
               type="button"
               onClick={onOpenDesktopCapture}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-emerald-500/25 to-sky-500/25 hover:from-emerald-500/35 hover:to-sky-500/35 text-emerald-200 border border-emerald-400/55 shadow-sm transition-all"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-gradient-to-r from-emerald-500/25 to-sky-500/25 hover:from-emerald-500/35 hover:to-sky-500/35 text-emerald-200 border border-emerald-400/55 shadow-sm transition-all"
             >
               <MonitorDown className="w-3.5 h-3.5 text-emerald-300" />
               HLTV 实时采集
@@ -172,9 +174,19 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
 
           <button
             type="button"
+            onClick={onOpenHonors}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-gradient-to-r from-amber-500/20 to-yellow-500/20 hover:from-amber-500/30 hover:to-yellow-500/30 text-amber-200 border border-amber-400/55 shadow-sm transition-all"
+            title="在线同步 Liquipedia 官方 HLTV MVP 或永久编辑 MVP / EVP 荣誉"
+          >
+            <Trophy className="w-3.5 h-3.5 text-amber-300" />
+            更新荣誉
+          </button>
+
+          <button
+            type="button"
             onClick={onSyncOpen}
             disabled={isSyncingOpen}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#151e2e] hover:bg-[#1c283d] text-cyan-300 border border-cyan-500/40 transition-colors disabled:opacity-60 disabled:cursor-wait"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-[#151e2e] hover:bg-[#1c283d] text-cyan-300 border border-cyan-500/40 transition-colors disabled:opacity-60 disabled:cursor-wait"
             title="从 Valve VRS 官方仓库与 Liquipedia 同步最新 2026 战队阵容"
           >
             <RefreshCw
@@ -186,7 +198,7 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
           <button
             type="button"
             onClick={onOpenDataCenter}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#151e2e] hover:bg-[#1c283d] text-slate-200 border border-[#243248] transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-[#151e2e] hover:bg-[#1c283d] text-slate-200 border border-[#243248] transition-colors"
           >
             <Globe className="w-3.5 h-3.5 text-sky-400" />
             数据中心 / 导入
@@ -195,7 +207,7 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
           <button
             type="button"
             onClick={onOpenWhatIf}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap border transition-colors ${
               overrideCount > 0
                 ? 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/45'
                 : 'bg-[#151e2e] hover:bg-[#1c283d] text-amber-300/90 border-[#243248]'
@@ -213,7 +225,7 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
           <button
             type="button"
             onClick={onToggleWeightTuner}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap border transition-all ${
               showWeightTuner
                 ? 'bg-[#2d7ff9] text-white border-[#38bdf8] shadow-glow-sky'
                 : 'bg-[#151e2e] hover:bg-[#1c283d] text-slate-200 border-[#243248]'

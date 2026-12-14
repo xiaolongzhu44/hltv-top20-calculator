@@ -10,15 +10,20 @@ import express, {
 } from 'express';
 import { calculateTop20 } from '../../shared/scoring';
 import type {
+  BatchEventAccoladesRequest,
   CalculationFilters,
   ImportPlayersRequest,
   ImportPlayersResponse,
   OpenSyncResponse,
   PlayerOverride,
   PlayerRecord,
+  SyncAccoladesResponse,
   SyncHltvResponse,
   Top20Weights,
+  UpdateAccoladesResponse,
+  UpdatePlayerAccoladesRequest,
 } from '../../shared/types';
+import { fetchAndSyncLiquipediaAccolades } from './accoladesSync';
 import { PlayerDataStore } from './dataStore';
 import {
   detectFormat,
@@ -148,7 +153,7 @@ export function createApp(
     res.json({
       ok: true,
       status: 'ok',
-      version: '1.2.0',
+      version: '1.3.0',
       timestamp: new Date().toISOString(),
       playerCount: players.length,
       clientDistServing: Boolean(resolvedClientDistDir),
@@ -245,6 +250,141 @@ export function createApp(
       changes: [],
       dataSource: store.getDataSource(),
       players: store.getPlayers(),
+    };
+    res.json(response);
+  });
+
+  app.post('/api/sync/accolades', async (req: Request, res: Response) => {
+    const body = (req.body ?? {}) as {
+      year?: number;
+      replaceMode?: 'merge' | 'authoritative';
+    };
+    const year =
+      typeof body.year === 'number' && body.year >= 2013 && body.year <= 2030
+        ? Math.round(body.year)
+        : 2026;
+    const replaceMode =
+      body.replaceMode === 'authoritative' ? 'authoritative' : 'merge';
+
+    const currentPlayers = store.getPlayers();
+    const result = await fetchAndSyncLiquipediaAccolades(currentPlayers, {
+      year,
+      replaceMode,
+    });
+
+    if (result.ok) {
+      const players = store.applyAccoladesSync(result.updatedPlayers, {
+        message: result.message,
+      });
+      const response: SyncAccoladesResponse = {
+        ok: true,
+        status: 'synced',
+        source: result.source,
+        year: result.year,
+        pageTimestamp: result.pageTimestamp,
+        totalAwardsParsed: result.totalAwardsParsed,
+        matchedPlayers: result.matchedPlayers,
+        addedCount: result.addedCount,
+        changes: result.changes,
+        message: result.message,
+        dataSource: store.getDataSource(),
+        players,
+      };
+      res.json(response);
+      return;
+    }
+
+    store.recordSyncStatus('error', null, result.message);
+    const response: SyncAccoladesResponse = {
+      ok: false,
+      status: 'error',
+      source: result.source,
+      year: result.year,
+      pageTimestamp: result.pageTimestamp,
+      totalAwardsParsed: 0,
+      matchedPlayers: 0,
+      addedCount: 0,
+      changes: [],
+      message: result.message,
+      dataSource: store.getDataSource(),
+      players: store.getPlayers(),
+    };
+    res.json(response);
+  });
+
+  app.patch('/api/players/:id/accolades', (req: Request, res: Response) => {
+    const playerId = String(req.params.id ?? '').trim();
+    const body = (req.body ?? {}) as UpdatePlayerAccoladesRequest;
+
+    if (!playerId) {
+      res.status(400).json({ ok: false, message: '缺少选手 ID。' });
+      return;
+    }
+
+    if (body.mvps !== undefined && !Array.isArray(body.mvps)) {
+      res.status(400).json({ ok: false, message: 'mvps 必须为数组。' });
+      return;
+    }
+    if (body.evps !== undefined && !Array.isArray(body.evps)) {
+      res.status(400).json({ ok: false, message: 'evps 必须为数组。' });
+      return;
+    }
+    if (body.mvps === undefined && body.evps === undefined) {
+      res.status(400).json({ ok: false, message: '请提供要更新的 mvps 或 evps 列表。' });
+      return;
+    }
+
+    const updated = store.updatePlayerAccolades(playerId, body);
+    if (!updated) {
+      res.status(404).json({ ok: false, message: `未找到选手: ${playerId}` });
+      return;
+    }
+
+    const response: UpdateAccoladesResponse = {
+      ok: true,
+      message: `已保存 ${updated.updatedPlayer.nickname} 的荣誉（${updated.updatedPlayer.mvps.length} MVP / ${updated.updatedPlayer.evps.length} EVP）。`,
+      updatedPlayers: [updated.updatedPlayer.nickname],
+      dataSource: store.getDataSource(),
+      players: updated.players,
+    };
+    res.json(response);
+  });
+
+  app.post('/api/accolades/event', (req: Request, res: Response) => {
+    const body = (req.body ?? {}) as BatchEventAccoladesRequest;
+    const eventName = typeof body.event === 'string' ? body.event.trim() : '';
+
+    if (!eventName) {
+      res.status(400).json({ ok: false, message: '请填写赛事名称。' });
+      return;
+    }
+
+    const hasMvp = Boolean(body.mvpPlayerId && body.mvpPlayerId.trim().length > 0);
+    const hasEvps = Array.isArray(body.evpEntries) && body.evpEntries.length > 0;
+
+    if (!hasMvp && !hasEvps) {
+      res.status(400).json({
+        ok: false,
+        message: '请至少选择一名 MVP 或 EVP 选手。',
+      });
+      return;
+    }
+
+    const result = store.applyBatchEventAccolades(body);
+    if (result.updatedPlayers.length === 0) {
+      res.status(404).json({
+        ok: false,
+        message: '未在当前选手池中匹配到所选选手 ID。',
+      });
+      return;
+    }
+
+    const response: UpdateAccoladesResponse = {
+      ok: true,
+      message: `已保存「${eventName}」赛事荣誉，更新了 ${result.updatedPlayers.join('、')} 共 ${result.updatedPlayers.length} 名选手。`,
+      updatedPlayers: result.updatedPlayers,
+      dataSource: store.getDataSource(),
+      players: result.players,
     };
     res.json(response);
   });

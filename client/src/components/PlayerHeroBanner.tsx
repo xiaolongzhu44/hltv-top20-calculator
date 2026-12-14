@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Award,
+  Edit3,
   ExternalLink,
   GitCompare,
   Sparkles,
@@ -16,6 +17,7 @@ interface PlayerHeroBannerProps {
   rankedPlayer: RankedPlayer;
   isComparing: boolean;
   onOpenWhatIf: () => void;
+  onEditHonors: () => void;
   onClearPlayerOverride: () => void;
   onClearCompare: () => void;
 }
@@ -24,6 +26,7 @@ export const PlayerHeroBanner: React.FC<PlayerHeroBannerProps> = ({
   rankedPlayer,
   isComparing,
   onOpenWhatIf,
+  onEditHonors,
   onClearPlayerOverride,
   onClearCompare,
 }) => {
@@ -146,6 +149,15 @@ export const PlayerHeroBanner: React.FC<PlayerHeroBannerProps> = ({
                 <Star className="w-3 h-3" />
                 {player.evps.length} EVP
               </span>
+              <button
+                type="button"
+                onClick={onEditHonors}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#151e2e] hover:bg-amber-500/20 text-amber-200 border border-amber-500/35 transition-colors"
+                title={`管理 ${player.nickname} 的永久 MVP / EVP 荣誉`}
+              >
+                <Edit3 className="w-3 h-3 text-amber-300" />
+                编辑荣誉
+              </button>
               {player.hltvProfileUrl && (
                 <a
                   href={player.hltvProfileUrl}

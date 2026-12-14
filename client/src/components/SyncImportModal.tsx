@@ -322,7 +322,7 @@ export const SyncImportModal: React.FC<SyncImportModalProps> = ({
             </div>
             <div>
               <h2 className="text-sm font-bold text-slate-100">
-                HLTV 实时数据中心 (v1.2 · Rating 3.0 四方案全支持)
+                HLTV 实时数据中心 (v1.3 · Rating 3.0 四方案全支持)
               </h2>
               <p className="text-[11px] text-slate-400">
                 100% 合规实时更新：桌面端大赛采集 · Valve VRS 官方阵容 · 浏览器书签脚本 · 一线池多维度导入
@@ -383,7 +383,7 @@ export const SyncImportModal: React.FC<SyncImportModalProps> = ({
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                   <div className="space-y-1">
                     <div className="font-bold text-emerald-200">
-                      桌面端实时采集窗口已就绪 (Electron v{window.hltvDesktop?.version ?? '1.2.0'})
+                      桌面端实时采集窗口已就绪 (Electron v{window.hltvDesktop?.version ?? '1.3.0'})
                     </div>
                     <p className="text-[11px] text-emerald-100/85 leading-relaxed">
                       点击下方任意 2026 维度按钮将打开真实的 HLTV 可见浏览器窗口。若出现 Cloudflare 验证请直接手动勾选，待表格显示后点击顶部「提取当前页数据」，主界面将自动合并并实时重算 Top 20！
@@ -399,7 +399,7 @@ export const SyncImportModal: React.FC<SyncImportModalProps> = ({
                         当前处于 Web 浏览器模式 — 桌面端采集窗口仅在 Windows `.exe` 应用内可用
                       </div>
                       <p className="text-[11px] text-amber-100/85 leading-relaxed">
-                        使用独立打包版 <code className="px-1 py-0.5 rounded bg-black/30">HLTV-Top20-Calculator-1.2.0.exe</code> 可一键打开内置可见 HLTV 窗口直接采集（默认 Big Events 过滤二三线刷分）；在浏览器中，推荐直接使用「方案 2：Valve VRS 自动同步」或「方案 3：浏览器一键书签脚本」！
+                        使用独立打包版 <code className="px-1 py-0.5 rounded bg-black/30">HLTV-Top20-Calculator-1.3.0.exe</code> 可一键打开内置可见 HLTV 窗口直接采集（默认 Big Events 过滤二三线刷分）；在浏览器中，推荐直接使用「方案 2：Valve VRS 自动同步」或「方案 3：浏览器一键书签脚本」！
                       </p>
                     </div>
                   </div>

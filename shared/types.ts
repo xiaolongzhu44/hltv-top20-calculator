@@ -336,3 +336,48 @@ export interface ImportPlayersResponse {
   dataSource: DataSourceStatus;
   players: PlayerRecord[];
 }
+
+export interface AccoladeSyncChange {
+  nickname: string;
+  type: 'mvp' | 'evp';
+  action: 'added' | 'updated' | 'removed';
+  event: string;
+  tier: EventTier;
+  date?: string;
+}
+
+export interface SyncAccoladesResponse {
+  ok: boolean;
+  status: 'synced' | 'error';
+  source: 'liquipedia_hltv_mvp';
+  year: number;
+  pageTimestamp?: string;
+  totalAwardsParsed: number;
+  matchedPlayers: number;
+  addedCount: number;
+  changes: AccoladeSyncChange[];
+  message: string;
+  dataSource: DataSourceStatus;
+  players: PlayerRecord[];
+}
+
+export interface UpdatePlayerAccoladesRequest {
+  mvps?: Accolade[];
+  evps?: Accolade[];
+}
+
+export interface BatchEventAccoladesRequest {
+  event: string;
+  tier: EventTier;
+  mvpPlayerId?: string;
+  mvpRating?: number;
+  evpEntries?: Array<{ playerId: string; rating?: number }>;
+}
+
+export interface UpdateAccoladesResponse {
+  ok: boolean;
+  message: string;
+  updatedPlayers: string[];
+  dataSource: DataSourceStatus;
+  players: PlayerRecord[];
+}

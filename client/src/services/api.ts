@@ -1,4 +1,5 @@
 import type {
+  BatchEventAccoladesRequest,
   CalculationFilters,
   CalculationResponse,
   DataSourceStatus,
@@ -7,8 +8,11 @@ import type {
   OpenSyncResponse,
   PlayerOverride,
   PlayerRecord,
+  SyncAccoladesResponse,
   SyncHltvResponse,
   Top20Weights,
+  UpdateAccoladesResponse,
+  UpdatePlayerAccoladesRequest,
 } from '@shared/types';
 
 export interface PlayersApiResponse {
@@ -50,6 +54,44 @@ export async function syncHltvData(): Promise<SyncHltvResponse> {
     headers: { 'Content-Type': 'application/json' },
   });
   return handleJson<SyncHltvResponse>(res);
+}
+
+export async function syncOnlineAccolades(
+  year = 2026,
+  replaceMode: 'merge' | 'authoritative' = 'merge',
+): Promise<SyncAccoladesResponse> {
+  const res = await fetch('/api/sync/accolades', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ year, replaceMode }),
+  });
+  return handleJson<SyncAccoladesResponse>(res);
+}
+
+export async function updatePlayerAccolades(
+  playerId: string,
+  payload: UpdatePlayerAccoladesRequest,
+): Promise<UpdateAccoladesResponse> {
+  const res = await fetch(
+    `/api/players/${encodeURIComponent(playerId)}/accolades`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+  );
+  return handleJson<UpdateAccoladesResponse>(res);
+}
+
+export async function recordEventAccolades(
+  payload: BatchEventAccoladesRequest,
+): Promise<UpdateAccoladesResponse> {
+  const res = await fetch('/api/accolades/event', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return handleJson<UpdateAccoladesResponse>(res);
 }
 
 export async function importPlayersData(

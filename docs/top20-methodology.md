@@ -1,4 +1,4 @@
-# HLTV Top 20 年度最佳选手评选方法论与实时计算模型 (`v1.2.0` · Rating 3.0)
+# HLTV Top 20 年度最佳选手评选方法论与实时计算模型 (`v1.3.0` · Rating 3.0)
 
 本文档系统梳理了 **HLTV Top 20 Players of the Year**（年度最佳选手榜单）在 2026 赛季 **Rating 3.0** 时代的官方评价体系，并在此基础上构建了一套透明、可复现、支持实时调参的五步数学计算模型，用于驱动本项目的实时排行引擎、一线资格门槛过滤与多维雷达图分析。
 
@@ -99,8 +99,15 @@ $$\text{FinalScore} = \sum_{k=1}^{5} \left( \text{StepScore}_k \times \frac{w_k}
 
 ---
 
-## 六、2026 赛季数据基线与校准说明
+## 六、2026 赛季数据基线与在线荣誉同步机制 (`v1.3.0`)
 
-`data/players-snapshot.json`（基线版本 `2026-12-13-r30`）收录截至 **2026 年 12 月 13 日** 的 30 位全球一线 CS2 职业选手：
-- 阵容全部对齐 Valve 官方 VRS（`standings_global_2026_12_07.md`），零二三线刷分选手。
-- 2026 完整核验荣誉：含 **ZywOo 6 座 MVP**（IEM Kraków 1.59、PGL Cluj-Napoca、IEM Rio、BLAST Rivals S1、StarSeries Fall 1.50、EPL S24）、**donk 3 座 MVP**（PGL Astana 1.61、EWC 2026 1.50、BLAST Open Porto 1.40）、**m0NESY**（IEM Cologne Major）、**ropz**（BLAST Open Rotterdam）、**NiKo**（BLAST Bounty Winter）、**KSCERATO**（BLAST Rivals S2）、**YEKINDAR**（PGL Masters Bucharest）、**w0nderful**（IEM Atlanta 1.31）、**makazze**（EPL S23）及 **PGL Major Singapore 2026**（NAVI 夺冠、FURIA 亚军）。
+`data/players-snapshot.json`（基线版本 `2026-12-14-sg-major`）收录截至 **2026 年 12 月 14 日**（**PGL Major Singapore 2026 完赛后**）的 30 位全球一线 CS2 职业选手：
+- **新加坡 Major 完赛核验**：**FURIA 3–1 击败 NAVI 夺冠**（G2 季军，Spirit / Vitality 5–8 名），**molodoy** 以 **1.44 赛事 Rating（决赛 1.52）** 斩获 **PGL Major Singapore 2026 MVP**，**KSCERATO**（1.34）及 NAVI / G2 核心选手收获 Major EVP。
+- **2026 全年 24 项官方 HLTV MVP 完整对齐**（同步自 Liquipedia `HLTV/MVP_Awards` 实时表）：
+  - **ZywOo（6 MVP）**：IEM Kraków (1.59)、PGL Cluj-Napoca、IEM Rio、BLAST Rivals Spring、StarLadder StarSeries Fall (1.50)、ESL Pro League S24。
+  - **donk（3 MVP）**：PGL Astana (1.61)、Esports World Cup (1.50)、BLAST Open Fall (1.40)。
+  - **KSCERATO（2 MVP）**：Thunderpick World Championship 2026、BLAST Rivals Fall 2026。
+  - **Major & 单项冠军 MVP**：**molodoy**（PGL Major Singapore 2026）、**m0NESY**（IEM Cologne Major 2026）、**ropz**（BLAST Open Spring）、**Spinx**（BLAST Bounty Summer）、**xertioN**（IEM Beijing）、**NiKo**（BLAST Bounty Winter）、**YEKINDAR**（PGL Masters Bucharest）、**w0nderful**（IEM Atlanta）、**makazze**（ESL Pro League S23）。
+- **在线更新荣誉机制（`v1.3.0` 新增）**：
+  1. **一键在线同步 HLTV MVP (`POST /api/sync/accolades`)**：直连 Liquipedia CS2 MediaWiki API（`HLTV/MVP_Awards`，遵循 `Accept-Encoding: gzip` 与合规 `User-Agent`，免 Cloudflare 拦截），自动解析当年最新 MVP 列表并按赛事分级（Major / Super-Elite / Elite / Big Event）智能去重合并，即时持久化。
+  2. **按赛事批量录入 & 单选手荣誉精细编辑 (`POST /api/accolades/event` / `PATCH /api/players/:id/accolades`)**：针对 HLTV 专题文章发布的最新 EVP 榜单，支持按赛事一键批量赋予 MVP + 多名 EVP 或对单个选手逐条增删改荣誉，永久持久化保存并实时刷新 Top 20 排名与 Step 4 荣誉得分。

@@ -11,7 +11,7 @@ const {
   ipcMain,
 } = require('electron');
 
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 const APP_TITLE = 'HLTV Top 20 实时计算引擎';
 const CAPTURE_TITLE = 'HLTV 官方数据实时采集窗口';
 const TOOLBAR_HEIGHT = 76;
@@ -629,10 +629,23 @@ async function runSmokeCheck(win, handle) {
 
     const zywoo = players.find((p) => String(p.nickname || '').toLowerCase() === 'zywoo');
     const donk = players.find((p) => String(p.nickname || '').toLowerCase() === 'donk');
+    const kscerato = players.find((p) => String(p.nickname || '').toLowerCase() === 'kscerato');
+    const molodoy = players.find((p) => String(p.nickname || '').toLowerCase() === 'molodoy');
     const hasS1mple = players.some((p) => String(p.nickname || '').toLowerCase() === 's1mple');
 
     const zywooMvps = zywoo && Array.isArray(zywoo.mvps) ? zywoo.mvps.length : -1;
     const donkMvps = donk && Array.isArray(donk.mvps) ? donk.mvps.length : -1;
+    const ksceratoMvps = kscerato && Array.isArray(kscerato.mvps) ? kscerato.mvps.length : -1;
+    const molodoyMajorMvp = Boolean(
+      molodoy &&
+        Array.isArray(molodoy.mvps) &&
+        molodoy.mvps.some(
+          (m) =>
+            m &&
+            m.tier === 'major' &&
+            /pgl\s+major\s+singapore\s+2026/i.test(String(m.event || ''))
+        )
+    );
     const snapshotVersion = healthJson?.dataSource?.snapshotVersion || '';
 
     const domSummary = await win.webContents.executeJavaScript(`
@@ -646,8 +659,10 @@ async function runSmokeCheck(win, handle) {
           textLength: text.length,
           hasZywOo: text.includes('ZywOo'),
           hasDonk: text.includes('donk'),
+          hasMolodoy: text.includes('molodoy'),
           has2026: text.includes('2026'),
           hasRating30: text.includes('Rating 3.0') || text.includes('R3.0'),
+          hasUpdateHonors: text.includes('更新荣誉'),
           hasS1mpleInDom: /\\bs1mple\\b/i.test(text),
           hasSvgRadar: document.querySelectorAll('svg').length > 0,
           desktopBridge: bridge
@@ -673,22 +688,29 @@ async function runSmokeCheck(win, handle) {
       snapshotVersion,
       zywooMvps,
       donkMvps,
+      ksceratoMvps,
+      molodoyMajorMvp,
       hasS1mple,
     };
 
     const ok =
       healthResp.status === 200 &&
       healthJson.status === 'ok' &&
+      healthJson.version === APP_VERSION &&
       healthJson.playerCount >= 20 &&
-      snapshotVersion === '2026-12-13-r30' &&
+      snapshotVersion === '2026-12-14-sg-major' &&
       zywooMvps === 6 &&
       donkMvps === 3 &&
+      ksceratoMvps === 2 &&
+      molodoyMajorMvp &&
       !hasS1mple &&
       domSummary.rootChildren > 0 &&
       domSummary.hasZywOo &&
       domSummary.hasDonk &&
+      domSummary.hasMolodoy &&
       domSummary.has2026 &&
       domSummary.hasRating30 &&
+      domSummary.hasUpdateHonors &&
       !domSummary.hasS1mpleInDom &&
       domSummary.hasSvgRadar &&
       bridgeOk;

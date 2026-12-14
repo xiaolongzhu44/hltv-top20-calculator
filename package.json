@@ -1,6 +1,6 @@
 {
   "name": "hltv-top20-calculator",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "description": "HLTV CS2 Top 20 Real-Time Calculation Engine & Interactive Data Radar Dashboard",
   "scripts": {

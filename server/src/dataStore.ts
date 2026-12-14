@@ -2,11 +2,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type {
+  Accolade,
+  BatchEventAccoladesRequest,
   DataSourceMode,
   DataSourceStatus,
+  EventTier,
   ImportTargetSplit,
   PlayerRecord,
+  UpdatePlayerAccoladesRequest,
 } from '../../shared/types';
+import { areSameEvent } from './accoladesSync';
 import { mergePlayers } from './hltvParser';
 
 function getCurrentDir(): string {
@@ -73,7 +78,7 @@ const MODE_LABELS: Record<DataSourceMode, string> = {
   custom_import: '自定义导入',
 };
 
-export const SNAPSHOT_VERSION = '2026-12-13-r30';
+export const SNAPSHOT_VERSION = '2026-12-14-sg-major';
 
 interface PersistedOverrideFile {
   baseSnapshotVersion?: string;
@@ -332,6 +337,204 @@ export class PlayerDataStore {
     };
     this.persistWritableData();
     return this.currentPlayers;
+  }
+
+  public applyAccoladesSync(
+    updatedPlayers: PlayerRecord[],
+    meta: {
+      message: string;
+    },
+  ): PlayerRecord[] {
+    this.ensureLoaded();
+    this.currentPlayers = updatedPlayers.map((p) => ({ ...p }));
+    const preserveCapture = this.dataSource.mode === 'hltv_capture';
+    this.dataSource = {
+      ...this.dataSource,
+      mode: preserveCapture ? 'hltv_capture' : 'open_sync',
+      label: preserveCapture ? MODE_LABELS.hltv_capture : MODE_LABELS.open_sync,
+      lastUpdated: new Date().toISOString(),
+      playerCount: this.currentPlayers.length,
+      lastSyncStatus: 'synced',
+      lastSyncMessage: meta.message,
+    };
+    this.persistWritableData();
+    return this.currentPlayers;
+  }
+
+  public updatePlayerAccolades(
+    playerIdOrNick: string,
+    patch: UpdatePlayerAccoladesRequest,
+  ): { updatedPlayer: PlayerRecord; players: PlayerRecord[] } | null {
+    this.ensureLoaded();
+    const targetKey = playerIdOrNick.trim().toLowerCase();
+    const idx = this.currentPlayers.findIndex(
+      (p) =>
+        p.id.toLowerCase() === targetKey ||
+        p.nickname.toLowerCase() === targetKey,
+    );
+    if (idx === -1) return null;
+
+    const validTiers: EventTier[] = ['major', 'super_elite', 'elite', 'big_event'];
+    const sanitizeList = (list: Accolade[]): Accolade[] =>
+      list
+        .filter((item) => item && typeof item.event === 'string' && item.event.trim().length > 0)
+        .map((item) => {
+          const tier: EventTier = validTiers.includes(item.tier)
+            ? item.tier
+            : 'big_event';
+          const rating =
+            typeof item.rating === 'number' && Number.isFinite(item.rating)
+              ? Number(Math.max(0.5, Math.min(2.2, item.rating)).toFixed(2))
+              : 1.25;
+          return {
+            event: item.event.trim(),
+            tier,
+            rating,
+          };
+        });
+
+    const current = this.currentPlayers[idx];
+    const nextPlayer: PlayerRecord = {
+      ...current,
+      mvps: patch.mvps !== undefined ? sanitizeList(patch.mvps) : current.mvps,
+      evps: patch.evps !== undefined ? sanitizeList(patch.evps) : current.evps,
+      updatedAt: new Date().toISOString(),
+    };
+
+    this.currentPlayers = this.currentPlayers.map((p, i) =>
+      i === idx ? nextPlayer : p,
+    );
+
+    const nextMode: DataSourceMode =
+      this.dataSource.mode === 'snapshot' ? 'custom_import' : this.dataSource.mode;
+    this.dataSource = {
+      ...this.dataSource,
+      mode: nextMode,
+      label: MODE_LABELS[nextMode],
+      lastUpdated: new Date().toISOString(),
+      playerCount: this.currentPlayers.length,
+      lastSyncStatus: 'synced',
+      lastSyncMessage: `已更新 ${nextPlayer.nickname} 的个人荣誉（${nextPlayer.mvps.length} MVP / ${nextPlayer.evps.length} EVP）。`,
+    };
+    this.persistWritableData();
+
+    return {
+      updatedPlayer: nextPlayer,
+      players: this.currentPlayers,
+    };
+  }
+
+  public applyBatchEventAccolades(
+    req: BatchEventAccoladesRequest,
+  ): { updatedPlayers: string[]; players: PlayerRecord[] } {
+    this.ensureLoaded();
+    const eventName = req.event.trim();
+    const validTiers: EventTier[] = ['major', 'super_elite', 'elite', 'big_event'];
+    const tier: EventTier = validTiers.includes(req.tier) ? req.tier : 'big_event';
+
+    const now = new Date().toISOString();
+    const updatedNames: string[] = [];
+
+    const evpMap = new Map<string, number | undefined>();
+    for (const entry of req.evpEntries ?? []) {
+      if (entry && typeof entry.playerId === 'string' && entry.playerId.trim().length > 0) {
+        evpMap.set(entry.playerId.trim().toLowerCase(), entry.rating);
+      }
+    }
+
+    const mvpKey = req.mvpPlayerId?.trim().toLowerCase();
+
+    const upsertByEvent = (list: Accolade[], accolade: Accolade): Accolade[] => {
+      const next = list.map((item) => ({ ...item }));
+      const existingIdx = next.findIndex((item) => areSameEvent(item.event, accolade.event));
+      if (existingIdx !== -1) {
+        next[existingIdx] = accolade;
+      } else {
+        next.unshift(accolade);
+      }
+      return next;
+    };
+
+    this.currentPlayers = this.currentPlayers.map((player) => {
+      const idKey = player.id.toLowerCase();
+      const nickKey = player.nickname.toLowerCase();
+      const isMvp = Boolean(mvpKey && (idKey === mvpKey || nickKey === mvpKey));
+      const evpMatchedKey = evpMap.has(idKey)
+        ? idKey
+        : evpMap.has(nickKey)
+          ? nickKey
+          : undefined;
+
+      if (!isMvp && !evpMatchedKey) {
+        return player;
+      }
+
+      let nextMvps = player.mvps;
+      let nextEvps = player.evps;
+
+      if (isMvp) {
+        const ratingVal =
+          typeof req.mvpRating === 'number' && Number.isFinite(req.mvpRating)
+            ? Number(Math.max(0.5, Math.min(2.2, req.mvpRating)).toFixed(2))
+            : Number(
+                Math.max(
+                  1.2,
+                  Math.min(1.65, (player.stats.rating30 ?? player.stats.rating21) + 0.05),
+                ).toFixed(2),
+              );
+        nextMvps = upsertByEvent(nextMvps, {
+          event: eventName,
+          tier,
+          rating: ratingVal,
+        });
+        // Avoid holding both MVP and EVP for the exact same tournament
+        nextEvps = nextEvps.filter((item) => !areSameEvent(item.event, eventName));
+      } else if (evpMatchedKey !== undefined) {
+        const rawEvpRating = evpMap.get(evpMatchedKey);
+        const ratingVal =
+          typeof rawEvpRating === 'number' && Number.isFinite(rawEvpRating)
+            ? Number(Math.max(0.5, Math.min(2.2, rawEvpRating)).toFixed(2))
+            : Number(
+                Math.max(
+                  1.12,
+                  Math.min(1.55, (player.stats.rating30 ?? player.stats.rating21) + 0.02),
+                ).toFixed(2),
+              );
+        nextEvps = upsertByEvent(nextEvps, {
+          event: eventName,
+          tier,
+          rating: ratingVal,
+        });
+      }
+
+      updatedNames.push(player.nickname);
+      return {
+        ...player,
+        mvps: nextMvps,
+        evps: nextEvps,
+        updatedAt: now,
+      };
+    });
+
+    if (updatedNames.length > 0) {
+      const nextMode: DataSourceMode =
+        this.dataSource.mode === 'snapshot' ? 'custom_import' : this.dataSource.mode;
+      this.dataSource = {
+        ...this.dataSource,
+        mode: nextMode,
+        label: MODE_LABELS[nextMode],
+        lastUpdated: now,
+        playerCount: this.currentPlayers.length,
+        lastSyncStatus: 'synced',
+        lastSyncMessage: `已保存赛事「${eventName}」荣誉并更新 ${updatedNames.length} 名选手。`,
+      };
+      this.persistWritableData();
+    }
+
+    return {
+      updatedPlayers: updatedNames,
+      players: this.currentPlayers,
+    };
   }
 
   public recordSyncStatus(

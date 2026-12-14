@@ -15,6 +15,7 @@ import {
   comparePlayers,
 } from '@shared/scoring';
 import type {
+  BatchEventAccoladesRequest,
   DataSourceStatus,
   ImportPlayersRequest,
   ImportPlayersResponse,
@@ -22,16 +23,22 @@ import type {
   OpenSyncResponse,
   PlayerOverride,
   PlayerRecord,
+  SyncAccoladesResponse,
   SyncHltvResponse,
   Top20Weights,
+  UpdateAccoladesResponse,
+  UpdatePlayerAccoladesRequest,
   WeightPresetId,
 } from '@shared/types';
 import {
   fetchPlayers,
   importPlayersData,
+  recordEventAccolades,
   resetPlayersSnapshot,
   syncHltvData,
+  syncOnlineAccolades,
   syncOpenData,
+  updatePlayerAccolades,
 } from './services/api';
 import { TopCommandBar } from './components/TopCommandBar';
 import { WeightTunerBar } from './components/WeightTunerBar';
@@ -45,6 +52,7 @@ import {
   SyncImportModal,
   type DataCenterTab,
 } from './components/SyncImportModal';
+import { HonorsModal, type HonorsTab } from './components/HonorsModal';
 import { HLTV_SPLIT_PRESETS, SPLIT_LABEL_MAP } from './utils/hltvPresets';
 
 interface StatusToast {
@@ -82,15 +90,21 @@ export default function App() {
   const [dataCenterTab, setDataCenterTab] = useState<DataCenterTab | undefined>(
     undefined,
   );
+  const [isHonorsOpen, setIsHonorsOpen] = useState(false);
+  const [honorsTab, setHonorsTab] = useState<HonorsTab>('sync');
+  const [honorsPlayerId, setHonorsPlayerId] = useState<string | null>(null);
 
   // Live sync states & toast
   const [isSyncingOpen, setIsSyncingOpen] = useState(false);
   const [isSyncingHltv, setIsSyncingHltv] = useState(false);
+  const [isSyncingAccolades, setIsSyncingAccolades] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
   const [lastOpenSyncResult, setLastOpenSyncResult] =
     useState<OpenSyncResponse | null>(null);
   const [lastHltvSyncResult, setLastHltvSyncResult] =
     useState<SyncHltvResponse | null>(null);
+  const [lastSyncAccoladesResult, setLastSyncAccoladesResult] =
+    useState<SyncAccoladesResponse | null>(null);
   const [toast, setToast] = useState<StatusToast | null>(null);
 
   const loadInitialPlayers = useCallback(async () => {
@@ -378,9 +392,10 @@ export default function App() {
       setDataSource(res.dataSource);
       setOverrides({});
       setLastOpenSyncResult(null);
+      setLastSyncAccoladesResult(null);
       setToast({
         kind: 'success',
-        title: '已恢复 2026-12-13 最新基线快照（ZywOo 6 MVP / donk 3 MVP）',
+        title: '已恢复 2026-12-14 最新基线快照（含新加坡 Major · molodoy MVP / ZywOo 6 MVP / donk 3 MVP）',
         detail: `已重新加载 ${res.players.length} 名一线选手基线数据并清除本地持久化覆盖。`,
       });
     } catch (err) {
@@ -392,6 +407,73 @@ export default function App() {
     } finally {
       setIsResetting(false);
     }
+  };
+
+  const handleSyncAccolades = async (year = 2026) => {
+    setIsSyncingAccolades(true);
+    try {
+      const res = await syncOnlineAccolades(year, 'merge');
+      setLastSyncAccoladesResult(res);
+      if (res.players && res.players.length > 0) {
+        setPlayers(res.players);
+      }
+      if (res.dataSource) {
+        setDataSource(res.dataSource);
+      }
+      setToast({
+        kind: res.status === 'synced' ? 'success' : 'error',
+        title:
+          res.status === 'synced'
+            ? `HLTV ${res.year} 荣誉在线同步完成（新增 ${res.addedCount} 项 MVP）`
+            : 'HLTV 荣誉在线同步失败',
+        detail: res.message,
+      });
+    } catch (err) {
+      setToast({
+        kind: 'error',
+        title: 'HLTV 荣誉在线同步失败',
+        detail: err instanceof Error ? err.message : '网络请求异常',
+      });
+    } finally {
+      setIsSyncingAccolades(false);
+    }
+  };
+
+  const handleUpdatePlayerAccolades = async (
+    playerId: string,
+    payload: UpdatePlayerAccoladesRequest,
+  ): Promise<UpdateAccoladesResponse> => {
+    const res = await updatePlayerAccolades(playerId, payload);
+    if (res.players && res.players.length > 0) {
+      setPlayers(res.players);
+    }
+    if (res.dataSource) {
+      setDataSource(res.dataSource);
+    }
+    setToast({
+      kind: 'success',
+      title: '选手 MVP / EVP 荣誉已更新并持久保存',
+      detail: `${res.message}，Top 20 排名与 Step 4 荣誉拆解已实时重算。`,
+    });
+    return res;
+  };
+
+  const handleRecordEventAccolades = async (
+    payload: BatchEventAccoladesRequest,
+  ): Promise<UpdateAccoladesResponse> => {
+    const res = await recordEventAccolades(payload);
+    if (res.players && res.players.length > 0) {
+      setPlayers(res.players);
+    }
+    if (res.dataSource) {
+      setDataSource(res.dataSource);
+    }
+    setToast({
+      kind: 'success',
+      title: `赛事「${payload.event}」荣誉已保存`,
+      detail: `${res.message}，Top 20 排名已实时重算。`,
+    });
+    return res;
   };
 
   const overrideCount = Object.keys(overrides).length;
@@ -411,6 +493,11 @@ export default function App() {
         onSyncOpen={() => void handleSyncOpen()}
         onResetSnapshot={() => void handleResetSnapshot()}
         onOpenDesktopCapture={() => void handleOpenDesktopCapture()}
+        onOpenHonors={() => {
+          setHonorsTab('sync');
+          setHonorsPlayerId(selectedRanked?.player.id ?? null);
+          setIsHonorsOpen(true);
+        }}
         onOpenDataCenter={() => {
           setDataCenterTab(isDesktop ? 'capture' : 'open_sync');
           setIsDataCenterOpen(true);
@@ -541,6 +628,11 @@ export default function App() {
                     rankedPlayer={selectedRanked}
                     isComparing={!!compareRanked}
                     onOpenWhatIf={() => setIsWhatIfOpen(true)}
+                    onEditHonors={() => {
+                      setHonorsTab('player');
+                      setHonorsPlayerId(selectedRanked.player.id);
+                      setIsHonorsOpen(true);
+                    }}
                     onClearPlayerOverride={() =>
                       handleUpdateOverride(selectedRanked.player.id, undefined)
                     }
@@ -605,6 +697,20 @@ export default function App() {
         onImport={handleImportPlayers}
         onResetSnapshot={handleResetSnapshot}
         onClose={() => setIsDataCenterOpen(false)}
+      />
+
+      {/* Online Honors Center & Persistent MVP/EVP Editor Modal */}
+      <HonorsModal
+        isOpen={isHonorsOpen}
+        initialTab={honorsTab}
+        initialPlayerId={honorsPlayerId}
+        players={players}
+        isSyncingAccolades={isSyncingAccolades}
+        lastSyncAccoladesResult={lastSyncAccoladesResult}
+        onSyncAccolades={handleSyncAccolades}
+        onRecordEventAccolades={handleRecordEventAccolades}
+        onUpdatePlayerAccolades={handleUpdatePlayerAccolades}
+        onClose={() => setIsHonorsOpen(false)}
       />
     </div>
   );

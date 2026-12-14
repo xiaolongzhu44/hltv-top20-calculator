@@ -1,19 +1,20 @@
-# HLTV Top 20 实时计算引擎 & 数据雷达图看板 (`v1.2.0` · Rating 3.0)
+# HLTV Top 20 实时计算引擎 & 数据雷达图看板 (`v1.3.0` · Rating 3.0)
 
-一款面向 Counter-Strike 2 (CS2) 电竞数据爱好者的 **HLTV 年度 Top 20 最佳选手实时计算、过程拆解与多维数据雷达图分析桌面/网页应用**。全面升级至 **HLTV Rating 3.0 + Round Swing (RS)** 评价体系，内置 **2026 年 12 月核验版 30 人一线基线快照**（完整校准 ZywOo 6 MVP / donk 3 MVP 与全部 2026 S 级赛事荣誉），配备 **一线资格门槛防刷分机制** 与 **四重实时数据更新引擎**。
+一款面向 Counter-Strike 2 (CS2) 电竞数据爱好者的 **HLTV 年度 Top 20 最佳选手实时计算、过程拆解与多维数据雷达图分析桌面/网页应用**。全面采用 **HLTV Rating 3.0 + Round Swing (RS)** 评价体系，内置 **PGL Major Singapore 2026 完赛版 30 人一线基线快照**（FURIA 3–1 NAVI 夺冠、**molodoy 1.44 荣膺 Major MVP**，完整对齐全年 24 项 HLTV MVP），并新增 **在线荣誉更新中心（Liquipedia 实时 MVP 同步 + 持久 MVP/EVP 编辑器）**。
 
 ---
 
-## `v1.2.0` 核心升级亮点
+## `v1.3.0` 核心升级亮点
 
-- **HLTV Rating 3.0 + Round Swing (RS) 全面升级**
-  - 对齐 HLTV 官方现行标准：**Rating 3.0**（含 2026 校准与经济修正六维子指标；截至 2026 年 12 月官方尚未单独发布 Rating 3.1），以核心指标 **Round Swing (RS, %)** 替代传统 Impact，驱动五步评分公式、8 维/6 维雷达图与 What-If 模拟器。
-- **2026 全年 HLTV MVP & 赛事荣誉精确核验**
-  - **ZywOo（6 座 MVP）**：IEM Kraków 2026 (1.59)、PGL Cluj-Napoca 2026、IEM Rio 2026、BLAST Rivals 2026 S1、StarLadder StarSeries Fall 2026 (1.50)、ESL Pro League S24。
-  - **donk（3 座 MVP）**：PGL Astana 2026 (1.61)、Esports World Cup 2026 (1.50)、BLAST Open Porto 2026 (1.40)。
-  - 同步补全 **m0NESY**（IEM Cologne Major 2026）、**ropz**（BLAST Open Rotterdam）、**NiKo**（BLAST Bounty Winter）、**KSCERATO**（BLAST Rivals S2）、**YEKINDAR**（PGL Masters Bucharest）、**w0nderful**（IEM Atlanta 1.31）、**makazze**（EPL S23）及 **PGL Major Singapore 2026**（NAVI 夺冠、FURIA 亚军）等全部 2026 大赛记录，阵容同步 Valve VRS `2026_12_07`。
-- **一线大赛资格门槛 & 防二三线刷分机制**
-  - 默认启用 **大赛资格门槛 (`minBigEventMaps >= 30`)**，并在桌面端采集与手动导入默认开启 **「仅更新一线候选池（自动过滤二三线选手）」**，同时将默认采集预设锁定至 `matchType=BigEvents`、彻底禁止为未核验新选手虚构大赛地图/Major 数据，防止非一线刷分选手（如低级别赛事高分样本）混入 Top 20。
+- **全新「在线更新荣誉」中心（免 Cloudflare · 永久持久化）**
+  - **一键在线同步 HLTV MVP (`POST /api/sync/accolades`)**：直连 Liquipedia CS2 官方 MediaWiki API (`HLTV/MVP_Awards`)，新赛事结束数小时内即可一键拉取最新年度 HLTV MVP、自动识别赛事等级（Major / Super-Elite / Elite / Big Event）并智能去重合并。
+  - **按赛事一键批量录入 MVP / EVP (`POST /api/accolades/event`)**：HLTV 发布 Major / 大赛 EVP 文章后，可按单届赛事一次性勾选 1 名 MVP 与多名 EVP 并保存重算。
+  - **单选手 MVP / EVP 精细管理 (`PATCH /api/players/:id/accolades`)**：在顶部「更新荣誉」或选手详情卡片「编辑荣誉」中随时增删改任意选手的 MVP / EVP 奖牌与赛事 Rating，修改永久保存在本地数据文件中。
+- **PGL Major Singapore 2026 完赛基线与 2026 全年 MVP 完整对齐**
+  - 更新新加坡 Major 最终成绩：**FURIA 3–1 击败 NAVI 夺冠**（G2 季军，Spirit / Vitality 5–8 名），**molodoy** 凭借 **1.44 赛事 Rating（决赛 1.52）** 斩获 Major MVP，**KSCERATO**（1.34）等核心收获 Major EVP。
+  - 完整对齐 2026 全年 24 项官方 HLTV MVP：**ZywOo (6)**、**donk (3)**、**KSCERATO (2)**、**molodoy (1 Major)**、**m0NESY (1 Major)**、**ropz (1)**、**Spinx (1)**、**xertioN (1)**、**NiKo (1)**、**YEKINDAR (1)**、**w0nderful (1)**、**makazze (1)**。
+- **HLTV Rating 3.0 + Round Swing (RS) & 一线资格门槛**
+  - 对齐 HLTV 现行 **Rating 3.0**（含 2026 校准与经济修正六维子指标；尚未单独命名 3.1），默认开启 **大赛资格门槛 (`minBigEventMaps >= 30`)** 与一线候选池过滤，防止二三线刷分选手混入 Top 20。
 
 ---
 
@@ -50,7 +51,7 @@ hltv-top20-calculator/
 ├── shared/                   # 前后端共享的纯 TypeScript 类型定义与 Rating 3.0 五步评分引擎
 ├── desktop/                  # Electron 桌面外壳（含 HLTV 可见采集窗口 & Windows 便携版 .exe 打包）
 ├── data/
-│   └── players-snapshot.json # 2026-12-13 核验版 30 位全球一线 CS2 选手基线快照
+│   └── players-snapshot.json # 2026-12-14 新加坡 Major 完赛版 30 位一线选手基线快照
 ├── docs/
 │   └── top20-methodology.md  # HLTV Rating 3.0 & Top 20 评选方法论、资格门槛与数学公式详解
 ├── .github/workflows/
@@ -102,7 +103,7 @@ npm run build
 ```bash
 npm run build:exe
 ```
-构建完成后，独立可执行文件将生成在 `release/HLTV-Top20-Calculator-1.2.0.exe`。
+构建完成后，独立可执行文件将生成在 `release/HLTV-Top20-Calculator-1.3.0.exe`。
 
 ---
 
